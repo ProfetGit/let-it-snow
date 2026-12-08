@@ -4,7 +4,16 @@
   "package": "io.github.profetgit.letitsnow.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MinecraftMixin"
+    "BiomeMixin",
+    "ChannelMixin",
+    "ClientLevelMixin",
+    "LevelRendererMixin",
+    "LivingShakeMixin",
+    "MinecraftMixin",
+    "SnowFillMixin",
+    "SnowReadyMixin",
+    "compat.SodiumSnowMixin",
+    "compat.SodiumSnowReadyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

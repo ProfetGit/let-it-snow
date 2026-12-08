@@ -1,7 +1,9 @@
 package io.github.profetgit.letitsnow.mixin;
 
+import io.github.profetgit.letitsnow.LetItSnow;
 import io.github.profetgit.letitsnow.selftest.SelfTest;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,6 +18,12 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void let_it_snow$tick(CallbackInfo ci) {
+        LetItSnow.tick();
         if (SelfTest.active()) SelfTest.onClientTick((Minecraft) (Object) this);
+    }
+
+    @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("HEAD"))
+    private void let_it_snow$levelChange(ClientLevel level, boolean stopSound, CallbackInfo ci) {
+        LetItSnow.levelChanged();
     }
 }

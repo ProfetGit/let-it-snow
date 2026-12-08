@@ -4,11 +4,13 @@
   "out_prop": "let_it_snow.selftest",
   "props": {
     "let_it_snow.selftest.mode": "{mode}",
-    "let_it_snow.selftest.scene": "{scene}"
+    "let_it_snow.selftest.scene": "{scene}",
+    "let_it_snow.selftest.pvdense": "{pvdense}"
   },
   "defaults": {
     "mode": "full",
-    "scene": "all"
+    "scene": "all",
+    "pvdense": "false"
   },
   "fabric_api": true,
   "warm": true,
@@ -26,7 +28,10 @@
       "jobs": [
         {
           "mc": "26.3",
-          "loader": "fabric"
+          "loader": "fabric",
+          "vars": {
+            "scene": "smoke"
+          }
         }
       ]
     },
@@ -37,7 +42,10 @@
       "jobs": [
         {
           "mc": "26.3",
-          "loader": "fabric"
+          "loader": "fabric",
+          "vars": {
+            "scene": ["smoke", "icicles", "snowbacks", "hush"]
+          }
         }
       ],
       "mp": [
@@ -51,7 +59,10 @@
       "jobs": [
         {
           "mc": "26.3",
-          "loader": "fabric"
+          "loader": "fabric",
+          "vars": {
+            "scene": ["smoke", "icicles", "snowbacks", "hush"]
+          }
         }
       ],
       "mp": [

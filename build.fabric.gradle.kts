@@ -61,4 +61,9 @@ tasks.processResources {
 
 tasks.named<Jar>("jar") {
     from(rootProject.file("LICENSE"))
+    // compile-time stand-ins for Sodium classes (src/main/java/net/caffeinemc): the real ones come from Sodium
+    exclude("net/caffeinemc/**")
 }
+
+// The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
+if (mc == "26.3") apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))

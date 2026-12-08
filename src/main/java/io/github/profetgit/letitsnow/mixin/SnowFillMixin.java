@@ -1,0 +1,48 @@
+package io.github.profetgit.letitsnow.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import io.github.profetgit.letitsnow.snow.Icicles;
+import io.github.profetgit.letitsnow.snow.SnowCaps;
+import io.github.profetgit.letitsnow.snow.SnowFill;
+import io.github.profetgit.letitsnow.winter.Winter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
+import net.minecraft.client.renderer.chunk.SectionCompiler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Vanilla's mesher: after a thin block standing in snow, the snow around it is meshed into the same cell. */
+@Mixin(value = SectionCompiler.class, priority = 1500)
+public abstract class SnowFillMixin {
+    @Shadow @Final private BlockStateModelSet blockModelSet;
+
+    @WrapOperation(method = "compile", require = 0, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/client/renderer/block/BlockQuadOutput;FFFLnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;J)V"))
+    private void let_it_snow$snow(ModelBlockRenderer renderer, BlockQuadOutput output, float x, float y, float z,
+            BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model, long seed, Operation<Void> original) {
+        BlockState winter = Winter.over(level, pos, state);
+        if (winter == null) winter = SnowCaps.layer(level, pos, state);
+        BlockStateModel cap = SnowCaps.at(level, pos, state);
+        BlockState shown = winter == null ? SnowCaps.snowy(level, pos, state, cap) : Winter.under(state);
+        original.call(renderer, output, x, y, z, level, pos, shown, shown != state ? blockModelSet.get(shown) : SnowFill.lifted(level, pos, state, model), seed);
+        if (winter != null) original.call(renderer, output, x, y + 1, z, level, pos.above(), winter, blockModelSet.get(winter), 0L);
+        BlockStateModel ice = Icicles.at(pos);
+        if (ice != null) original.call(renderer, output, x, y - 1, z, level, pos.below(), Blocks.SNOW.defaultBlockState(), ice, 0L);
+        BlockState snow = SnowFill.at(level, pos, state);
+        if (snow != null) original.call(renderer, output, x, y, z, level, pos, snow, blockModelSet.get(snow), snow.getSeed(pos));
+        BlockStateModel sill = io.github.profetgit.letitsnow.snow.SillSnow.at(level, pos, state);
+        if (sill != null) original.call(renderer, output, x, y, z, level, pos, Blocks.SNOW.defaultBlockState(), sill, 0L);
+        // lit from the open air above it (or its own cell under a block)
+        if (cap != null) original.call(renderer, output, x, y, z, level, SnowCaps.light(level, pos), Blocks.SNOW.defaultBlockState(), cap, 0L);
+    }
+}

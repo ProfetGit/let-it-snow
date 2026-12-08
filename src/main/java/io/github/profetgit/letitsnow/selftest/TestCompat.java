@@ -27,7 +27,8 @@ final class TestCompat {
 //? if >=1.21.2 {
         mc.createWorldOpenFlows().createFreshLevel(name,
             new LevelSettings(name, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
-            new WorldOptions(42L, false, false), WorldPresets::createTestWorldDimensions, mc.gui.screen());
+            new WorldOptions(42L, false, false),
+            WorldPresets::createTestWorldDimensions, mc.gui.screen());
 //?} else {
 /*        mc.createWorldOpenFlows().createFreshLevel(name,
             new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),

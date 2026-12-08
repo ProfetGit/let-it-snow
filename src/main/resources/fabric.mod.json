@@ -10,6 +10,7 @@
   "contact": {
     "homepage": "${homepage}"
   },
+  "icon": "assets/let_it_snow/icon.png",
   "license": "LicenseRef-All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {

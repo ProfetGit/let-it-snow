@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 
@@ -35,6 +36,7 @@ public final class SelfTest {
     private static int index;
     private static String captureName;
     private static int captureLeft, captureFrame;
+    private static final AtomicInteger PENDING = new AtomicInteger();
 
     private SelfTest() {}
 
@@ -56,9 +58,10 @@ public final class SelfTest {
                 record("boot", true, "warm client, world kept");
             } else {
                 if (WARM && !leftWorld(mc)) return;
-                if (!mc.isGameLoadFinished() || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20) return;
+                boolean inWorld = !WARM && mc.level != null && mc.player != null;
+                if (inWorld ? ++titleTicks < 100 : (!mc.isGameLoadFinished() || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20)) return;
                 ModTestHook.audit();
-                record("boot", true, "title screen reached");
+                record("boot", true, inWorld ? "quick-play world loaded" : "title screen reached");
             }
             if (mode.equals("boot")) {
                 finish(mc);
@@ -76,28 +79,72 @@ public final class SelfTest {
         if (index >= steps.size()) finish(mc);
     }
 
+    /** Keep one rendered frame in this many: a long capture of every frame runs out of memory. */
+    static int captureStride = 1;
+    private static int strided;
+
+    /** Frame gaps in ms while a scene measures; null otherwise. */
+    static java.util.List<Float> meter;
+    private static long meterLast;
+
     public static void onFrame(Minecraft mc) {
-        if (captureLeft <= 0) return;
-        Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
+        if (finished) return;
+        if (meter != null) {
+            long now = System.nanoTime();
+            if (meterLast != 0) meter.add((now - meterLast) / 1e6f);
+            meterLast = now;
+        } else meterLast = 0;
+        if (captureLeft <= 0 || captureStride > 1 && strided++ % captureStride != 0) return;
+        Path file = Path.of(out, "frames", captureName, String.format("f%04d.png", captureFrame++));
         captureLeft--;
+        PENDING.incrementAndGet();
         TestCompat.screenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> writer.execute(() -> {
             try (img) {
                 Files.createDirectories(file.getParent());
                 img.writeToFile(file);
             } catch (IOException e) {
                 LetItSnowClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
+            } finally {
+                PENDING.decrementAndGet();
             }
         }));
     }
+
+    static int captureFrame() {
+        return captureFrame;
+    }
+
+    static boolean framesWritten() {
+        return PENDING.get() == 0;
+    }
+
 
     static boolean capturing() {
         return captureLeft > 0;
     }
 
     static void startCapture(String name, int frames) {
+        aim();
         captureName = name;
         captureLeft = frames;
         captureFrame = 0;
+    }
+
+    /**
+     * Camera override for any scene: {@code --var cam=dx:dy:dz:yaw:pitch} (blocks from the scene origin 0, Y, 0). The
+     * player turns spectator (no hand, flies through blocks) and is put there when a capture starts.
+     */
+    private static void aim() {
+        String cam = System.getProperty("let_it_snow.selftest.cam", "");
+        net.minecraft.client.server.IntegratedServer srv = Minecraft.getInstance().getSingleplayerServer();
+        if (cam.isEmpty() || srv == null) return;
+        String[] v = cam.split("[:,]");
+        double x = Double.parseDouble(v[0]), y = Scenarios.Y + Double.parseDouble(v[1]), z = Double.parseDouble(v[2]);
+        String rot = v.length >= 5 ? " " + v[3] + " " + v[4] : "";
+        srv.execute(() -> {
+            Scenarios.cmd(srv, "gamemode spectator @a");
+            Scenarios.cmd(srv, "tp @a " + x + " " + y + " " + z + rot);
+        });
     }
 
     public static void record(String name, boolean pass, String detail) {

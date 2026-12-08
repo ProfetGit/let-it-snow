@@ -10,3 +10,8 @@ dist/
 *.iml
 **/.work/
 __pycache__/
+
+dev/preview/out/
+# rendered again by the scripts beside them
+dev/icon/frames/
+dev/icon/out/
