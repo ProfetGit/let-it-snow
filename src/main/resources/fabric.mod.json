@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "let_it_snow",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": [
+    "${author}"
+  ],
+  "contact": {
+    "homepage": "${homepage}"
+  },
+  "license": "LicenseRef-All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.profetgit.letitsnow.client.LetItSnowClient"
+    ]
+  },
+  "mixins": [
+    "let_it_snow.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "fabric-api": "*",
+    "minecraft": "~${mc}",
+    "java": ">=25"
+  }
+}
