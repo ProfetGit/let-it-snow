@@ -104,7 +104,7 @@ public final class Breath {
 
     /** The spot where rain turns to snow. */
     public static boolean cold(ClientLevel level, BlockPos pos) {
-        return io.github.profetgit.letitsnow.winter.Winter.cold(level, pos);
+        return io.github.profetgit.letitsnow.snow.Cold.at(level, pos);
     }
 
     /** The roof overhead is rock, ice, snow or earth, or too far up to see: a cave, as cold as outside. */

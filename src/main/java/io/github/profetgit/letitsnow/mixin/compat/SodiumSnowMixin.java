@@ -6,7 +6,6 @@ import io.github.profetgit.letitsnow.compat.IrisCompat;
 import io.github.profetgit.letitsnow.snow.Icicles;
 import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.snow.SnowFill;
-import io.github.profetgit.letitsnow.winter.Winter;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
@@ -38,10 +37,10 @@ public abstract class SodiumSnowMixin {
     @WrapOperation(method = "execute", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
         target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/BlockRenderer;renderModel(Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)V"))
     private void let_it_snow$snow(BlockRenderer renderer, BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, Operation<Void> original) {
-        BlockState winter = let_it_snow$slice == null ? null : Winter.over((BlockAndTintGetter) let_it_snow$slice, pos, state);
-        if (winter == null && let_it_snow$slice != null) winter = SnowCaps.layer((BlockGetter) let_it_snow$slice, pos, state);
+        BlockState winter = null;
+        if (let_it_snow$slice != null) winter = SnowCaps.layer((BlockGetter) let_it_snow$slice, pos, state);
         BlockStateModel cap = let_it_snow$slice == null ? null : SnowCaps.at((BlockGetter) let_it_snow$slice, pos, state);
-        BlockState shown = winter == null ? let_it_snow$slice == null ? state : SnowCaps.snowy((BlockGetter) let_it_snow$slice, pos, state, cap) : Winter.under(state);
+        BlockState shown = winter == null ? let_it_snow$slice == null ? state : SnowCaps.snowy((BlockGetter) let_it_snow$slice, pos, state, cap) : io.github.profetgit.letitsnow.snow.Cold.under(state);
         BlockStateModel drawn = shown != state ? Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(shown) : model;
         if (let_it_snow$slice != null) drawn = SnowFill.lifted((BlockAndTintGetter) let_it_snow$slice, pos, state, drawn);
         original.call(renderer, drawn, shown, pos, origin);

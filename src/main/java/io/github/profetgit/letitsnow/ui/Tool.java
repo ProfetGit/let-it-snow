@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 
@@ -157,7 +156,7 @@ final class Tool {
             g.g.pose().translate(f.w(), 0);
             g.g.pose().scale(-1, 1);
         }
-        g.g.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, mirrored ? f.u() + f.w() : f.u(), f.v(), f.w(), f.h(),
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, 0, 0, mirrored ? f.u() + f.w() : f.u(), f.v(), f.w(), f.h(),
             mirrored ? -f.w() : f.w(), f.h(), size, size, g.a(f.tint()));
         g.g.pose().popMatrix();
     }

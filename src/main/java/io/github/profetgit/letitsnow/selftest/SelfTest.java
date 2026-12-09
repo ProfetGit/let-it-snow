@@ -134,7 +134,7 @@ public final class SelfTest {
      * Camera override for any scene: {@code --var cam=dx:dy:dz:yaw:pitch} (blocks from the scene origin 0, Y, 0). The
      * player turns spectator (no hand, flies through blocks) and is put there when a capture starts.
      */
-    private static void aim() {
+    static void aim() {
         String cam = System.getProperty("let_it_snow.selftest.cam", "");
         net.minecraft.client.server.IntegratedServer srv = Minecraft.getInstance().getSingleplayerServer();
         if (cam.isEmpty() || srv == null) return;

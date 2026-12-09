@@ -1,9 +1,9 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom") version "1.18.2" apply false
+    id("net.fabricmc.fabric-loom") version "1.19.7" apply false
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 
 stonecutter parameters {
     constants.match(current.project.substringAfterLast('-'), "fabric", "neoforge", "forge")

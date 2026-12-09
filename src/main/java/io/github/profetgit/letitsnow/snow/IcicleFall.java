@@ -6,8 +6,6 @@ import java.io.InputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,8 +55,8 @@ final class IcicleFall extends SingleQuadParticle {
         try (InputStream in = Minecraft.getInstance().getResourceManager()
                 .open(Identifier.fromNamespaceAndPath(LetItSnow.ID, "textures/particle/icicle_fall.png"))) {
             NativeImage image = NativeImage.read(in);
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
-            return new Layer(true, id, RenderPipelines.TRANSLUCENT_PARTICLE, RenderPipelines.OIT_PARTICLE);
+            io.github.profetgit.letitsnow.fx.Texels.register(id, image);
+            return new Layer(true, id, SingleQuadParticle.Layer.TRANSLUCENT.pipelineProvider());
         } catch (Exception e) {
             failed = true;
             LetItSnow.LOG.warn("Icicle texture missing", e);
@@ -87,7 +85,7 @@ final class IcicleFall extends SingleQuadParticle {
         BlockParticleOption ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState());
         for (int i = 0; i < 6 + 4 * frame; i++)
             level.addParticle(ice, x + (random.nextDouble() - 0.5) * 0.5, y + 0.1, z + (random.nextDouble() - 0.5) * 0.5, 0, 0, 0);
-        level.playLocalSound(x, y, z, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.25f + 0.1f * frame, 1.6f - 0.15f * frame + random.nextFloat() * 0.2f, false);
+        level.playLocalSound(x, y, z, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.25f + 0.1f * frame, 1.6f - 0.15f * frame + random.nextFloat() * 0.2f, false);
     }
 
     @Override

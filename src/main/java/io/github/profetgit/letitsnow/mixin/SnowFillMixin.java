@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.profetgit.letitsnow.snow.Icicles;
 import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.snow.SnowFill;
-import io.github.profetgit.letitsnow.winter.Winter;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -30,10 +29,9 @@ public abstract class SnowFillMixin {
         target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/client/renderer/block/BlockQuadOutput;FFFLnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;J)V"))
     private void let_it_snow$snow(ModelBlockRenderer renderer, BlockQuadOutput output, float x, float y, float z,
             BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model, long seed, Operation<Void> original) {
-        BlockState winter = Winter.over(level, pos, state);
-        if (winter == null) winter = SnowCaps.layer(level, pos, state);
+        BlockState winter = SnowCaps.layer(level, pos, state);
         BlockStateModel cap = SnowCaps.at(level, pos, state);
-        BlockState shown = winter == null ? SnowCaps.snowy(level, pos, state, cap) : Winter.under(state);
+        BlockState shown = winter == null ? SnowCaps.snowy(level, pos, state, cap) : io.github.profetgit.letitsnow.snow.Cold.under(state);
         original.call(renderer, output, x, y, z, level, pos, shown, shown != state ? blockModelSet.get(shown) : SnowFill.lifted(level, pos, state, model), seed);
         if (winter != null) original.call(renderer, output, x, y + 1, z, level, pos.above(), winter, blockModelSet.get(winter), 0L);
         BlockStateModel ice = Icicles.at(pos);

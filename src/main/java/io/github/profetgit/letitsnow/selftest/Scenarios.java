@@ -2,8 +2,11 @@ package io.github.profetgit.letitsnow.selftest;
 
 import io.github.profetgit.letitsnow.Config;
 import io.github.profetgit.letitsnow.Tune;
+import io.github.profetgit.letitsnow.blizzard.Blizzard;
+import io.github.profetgit.letitsnow.breath.Fog;
 import io.github.profetgit.letitsnow.snow.Icicles;
 import io.github.profetgit.letitsnow.snow.SnowBacks;
+import io.github.profetgit.letitsnow.snow.Splats;
 import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.sound.Hush;
 import net.fabricmc.loader.api.FabricLoader;
@@ -52,8 +55,15 @@ final class Scenarios {
         if (only.equals("all") || only.contains("smoke")) smoke(s);
         if (only.equals("all") || only.contains("icicles")) icicles(s);
         if (only.equals("all") || only.contains("snowbacks")) snowBacks(s);
+        if (only.contains("snowplayer")) snowPlayer(s);
+        if (only.equals("all") || only.contains("splats") && !only.contains("splatsclip")) splats(s);
+        if (only.contains("splatsclip")) splatsClip(s);
+        if (only.contains("sky")) sky(s);
+        if (only.contains("dark")) dark(s);
         if (only.equals("all") || only.contains("hush")) hush(s);
-        if (only.equals("all") || only.contains("winter")) winter(s);
+        if (only.equals("all") || only.contains("blizzard")) blizzard(s);
+        if (only.equals("all") || only.contains("fog") && !only.contains("fogclip")) fog(s);
+        if (only.contains("fogclip")) fogClip(s);
         // needs a 1920x1080 window: only when named
         if (only.contains("ui")) UiScenes.ui(s);
         return s;
@@ -82,31 +92,89 @@ final class Scenarios {
             .server(srv -> cmd(srv, "weather clear"));
     }
 
-    private static void winter(Script s) {
-        BlockPos leaf = new BlockPos(0, Y + 2, 3);
+    private static void fog(Script s) {
         s.server(srv -> {
-            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:plains");
-            cmd(srv, "fill -8 " + (Y - 1) + " -8 8 " + (Y - 1) + " 8 minecraft:grass_block");
-            cmd(srv, "fill -8 " + Y + " -8 8 " + (Y + 6) + " 8 minecraft:air");
-            cmd(srv, "fill -2 " + (Y + 2) + " 2 2 " + (Y + 2) + " 5 minecraft:oak_leaves[persistent=true]");
-            cmd(srv, "fill -4 " + Y + " 0 -2 " + Y + " 3 minecraft:short_grass");
-            cmd(srv, "fill 2 " + Y + " 0 4 " + Y + " 3 minecraft:fern");
-            cmd(srv, "fill -1 " + Y + " -1 1 " + Y + " 1 minecraft:pink_petals[flower_amount=4]");
-            cmd(srv, "gamemode spectator @p");
-            cmd(srv, "tp @p 0.5 " + (Y + 4) + " -1.5 0 35");
-            cmd(srv, "weather rain");
-            Config.get().tune.put(Tune.WINTER_SECONDS, 3.0);
-            Config.get().winter = true;
-        }).waitTicks(200)
-            .check("rain is snow", mc -> mc.level.getPrecipitationAt(new BlockPos(0, Y + 4, 0))
-                == net.minecraft.world.level.biome.Biome.Precipitation.SNOW ? null : "still rain")
-            .check("oak leaves snowed", mc -> SnowCaps.phase(leaf) >= 2 ? null : "phase " + SnowCaps.phase(leaf))
-            .capture("winter", 1).until("winter frame", 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -12 " + Y + " -12 12 " + (Y + 6) + " 12 minecraft:air");
+            cmd(srv, "fill -4 " + Y + " 3 4 " + (Y + 3) + " 3 minecraft:stone");
+            cmd(srv, "fill -2 " + (Y + 1) + " 3 2 " + (Y + 2) + " 3 minecraft:glass");
+            cmd(srv, "gamemode creative @p");
+            cmd(srv, "tp @p 0.5 " + Y + " 2.35 0 -2");
+            cmd(srv, "weather clear");
+            Config.get().tune.put(Tune.BREATH_IDLE, 12.0);
+            Config.get().tune.put(Tune.BREATH_WALK, 12.0);
+            Config.get().tune.put(Tune.FOG_HOLD, 40.0);
+            Config.get().tune.put(Tune.FOG_FADE, 60.0);
+        }).waitTicks(110)
+            .check("breath fogs the glass", mc -> Fog.count() > 0 ? null : "no mist, made " + Fog.made)
+            .capture("fog", 6).until("fog frames", 400, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
             .server(srv -> {
-                Config.get().winter = false;
-                Config.get().tune.remove(Tune.WINTER_SECONDS);
-                cmd(srv, "weather clear");
+                Config.get().breathFog = false;
+                Config.get().tune.put(Tune.BREATH_IDLE, 100000.0);
+                Config.get().tune.put(Tune.BREATH_WALK, 100000.0);
+            })
+            .waitTicks(200)
+            .check("mist clears", mc -> Fog.count() == 0 ? null : Fog.count() + " patches left")
+            .server(srv -> {
+                Config.get().breathFog = true;
+                Config.get().tune.remove(Tune.BREATH_IDLE);
+                Config.get().tune.remove(Tune.BREATH_WALK);
+                Config.get().tune.remove(Tune.FOG_HOLD);
+                Config.get().tune.remove(Tune.FOG_FADE);
             });
+    }
+
+    /** A villager breathes on a window with a pool behind it; named only, run with --var cam=2.6:1.8:0.9:45:7. */
+    private static void fogClip(Script s) {
+        s.server(srv -> {
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -12 " + Y + " -12 12 " + (Y + 6) + " 12 minecraft:air");
+            cmd(srv, "fill -5 " + Y + " 3 5 " + (Y + 3) + " 11 minecraft:stone");
+            cmd(srv, "fill -4 " + Y + " 4 4 " + (Y + 2) + " 10 minecraft:water");
+            cmd(srv, "fill -4 " + (Y - 1) + " 4 4 " + (Y - 1) + " 10 minecraft:sand");
+            cmd(srv, "setblock 0 " + (Y + 1) + " 10 minecraft:sea_lantern");
+            cmd(srv, "fill -3 " + Y + " 3 3 " + (Y + 2) + " 3 minecraft:glass");
+            cmd(srv, "fill -3 " + Y + " 2 3 " + (Y + 2) + " 2 minecraft:air");
+            summon(srv, "minecraft:villager", 0.5, 2.45, 0, "");
+            cmd(srv, "weather clear");
+            Config.get().tune.put(Tune.BREATH_IDLE, 28.0);
+        }).waitTicks(40)
+            .run(mc -> {
+                SelfTest.aim();
+                mc.gui.hud.getChat().clearMessages(true);
+            })
+            .waitTicks(60)
+            .run(mc -> mc.gui.hud.getChat().clearMessages(true))
+            .capture("fogclip", 660).until("fogclip frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .check("mist made", mc -> Fog.made > 0 ? null : "no mist")
+            .server(srv -> Config.get().tune.remove(Tune.BREATH_IDLE));
+    }
+
+    private static void blizzard(Script s) {
+        int[] before = {0};
+        s.server(srv -> {
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -12 " + (Y - 1) + " -12 12 " + (Y - 1) + " 12 minecraft:grass_block");
+            cmd(srv, "fill -12 " + Y + " -12 12 " + (Y + 6) + " 12 minecraft:air");
+            cmd(srv, "fill -1 " + Y + " 2 1 " + (Y + 2) + " 4 minecraft:spruce_log");
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "tp @p 0.5 " + (Y + 2) + " -3.5 -90 8");
+            cmd(srv, "weather rain");
+            Config.get().tune.put(Tune.BLIZZARD_FORCE, 1.0);
+        }).waitTicks(120)
+            .run(mc -> before[0] = Blizzard.spawned)
+            .waitTicks(100)
+            .check("blizzard rises", mc -> Blizzard.level() > 0.8f ? null : "level " + Blizzard.level())
+            .check("flakes blown", mc -> Blizzard.spawned - before[0] > 200 ? null : "only " + (Blizzard.spawned - before[0]))
+            .capture("blizzard", 8).until("blizzard frames", 400, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .server(srv -> {
+                Config.get().blizzard = false;
+                Config.get().tune.remove(Tune.BLIZZARD_FORCE);
+                cmd(srv, "weather clear");
+            })
+            .waitTicks(160)
+            .check("blizzard off", mc -> Blizzard.level() < 0.05f ? null : "level " + Blizzard.level());
+        s.server(srv -> Config.get().blizzard = true);
     }
 
     private static void smoke(Script s) {
@@ -190,6 +258,194 @@ final class Scenarios {
             .until("shake", 600, mc -> SnowBacks.shaken > shook[0])
             .capture("backs_shake", 40).until("shaking", 200, mc -> !SelfTest.capturing())
             .waitTicks(40).check("snow shaken off", mc -> SnowBacks.shaken > shook[0] ? null : "never shook")
+            .server(srv -> cmd(srv, "weather clear"));
+    }
+
+    /** Snowballs at a wall, a window, a fence and three animals; they sit, slide off and are gone. */
+    private static void splats(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "weather clear");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fill -8 " + (Y - 1) + " -8 8 " + (Y - 1) + " 8 minecraft:grass_block");
+            cmd(srv, "fill -8 " + Y + " -8 8 " + (Y + 6) + " 8 minecraft:air");
+            cmd(srv, "fill -4 " + Y + " 4 4 " + (Y + 3) + " 4 minecraft:spruce_planks");
+            cmd(srv, "fill -1 " + (Y + 1) + " 4 0 " + (Y + 2) + " 4 minecraft:glass_pane[east=true,west=true]");
+            cmd(srv, "setblock 1 " + Y + " 2 minecraft:oak_fence");
+            cmd(srv, "setblock -3 " + (Y + 2) + " 4 minecraft:snow_block");
+            summon(srv, "cow", -2.2, 2.2, 90, "");
+            summon(srv, "villager", 2.7, 2.2, 180, "");
+            summon(srv, "sheep", 4.2, 1.6, 100, "");
+            cmd(srv, "tp @p 0.5 " + (Y + 0.6) + " -2.5 0 4");
+            Config.get().tune.put(Tune.SPLAT_HOLD, 80.0);
+            Config.get().tune.put(Tune.SPLAT_SLIDE, 80.0);
+        }).run(mc -> {
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            }).waitTicks(40)
+            .capture("splats_throw", 110)
+            .server(srv -> {
+                ball(srv, 2.3, 2.6, 0.5);
+                ball(srv, -0.4, 2.1, 0.5);
+                ball(srv, 1.5, 0.75, 0);
+                ball(srv, -2.4, 0.9, 0);
+                ball(srv, 2.7, 1.1, 0);
+                ball(srv, 4.2, 0.9, -0.5);
+                ball(srv, -1.6, 3.2, 0.5);
+            })
+            .until("thrown", 300, mc -> !SelfTest.capturing())
+            .check("splats on the wall, window and fence", mc -> Splats.onBlocks() >= 3 ? null : "on blocks " + Splats.onBlocks())
+            .check("splats on the animals", mc -> Splats.onBodies() >= 3 ? null : "on bodies " + Splats.onBodies())
+            .capture("splats_wide", 1).until("wide", 200, mc -> !SelfTest.capturing())
+            .server(srv -> {
+                cmd(srv, "tp @p -2.2 " + (Y - 0.2) + " -0.4 0 10");
+                ball(srv, -2.5, 1.0, 0);
+            }).waitTicks(20)
+            .capture("splats_cow", 1).until("cow", 200, mc -> !SelfTest.capturing())
+            .server(srv -> {
+                cmd(srv, "tp @p 0.2 " + (Y + 0.4) + " 1.2 0 2");
+                ball(srv, -0.6, 2.1, 2);
+                ball(srv, 0.9, 1.6, 2);
+            }).waitTicks(20)
+            .capture("splats_close", 1).until("close", 200, mc -> !SelfTest.capturing())
+            .server(srv -> {
+                cmd(srv, "tp @p 3.4 " + (Y - 0.2) + " -0.8 0 10");
+                ball(srv, 2.7, 1.6, 0);
+                ball(srv, 4.2, 0.8, -0.5);
+            }).waitTicks(20)
+            .capture("splats_mobs", 1).until("mobs", 200, mc -> !SelfTest.capturing())
+            .server(srv -> cmd(srv, "tp @p 0.2 " + (Y + 0.4) + " 1.2 0 2"))
+            .waitTicks(65)
+            .capture("splats_slide", 1).until("slide", 200, mc -> !SelfTest.capturing())
+            .until("all gone", 400, mc -> Splats.onBlocks() == 0 && Splats.onBodies() == 0)
+            .server(srv -> {
+                // a player as the target: seen from in front, hit in the chest and the face
+                cmd(srv, "kill @e[type=!player]");
+                cmd(srv, "gamemode creative @p");
+                cmd(srv, "tp @p 0.5 " + Y + " -2.5 0 0");
+            }).run(mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                Config.get().tune.put(Tune.SPLAT_HOLD, 200.0);
+            }).waitTicks(30)
+            .server(srv -> {
+                cmd(srv, "summon snowball 0.5 " + (Y + 1.1) + " 0.8 {Motion:[0.0d,0.07d,-0.7d]}");
+                cmd(srv, "summon snowball 0.55 " + (Y + 1.7) + " 0.8 {Motion:[0.0d,0.07d,-0.7d]}");
+            }).waitTicks(20)
+            .check("splat on a player", mc -> Splats.onBodies() >= 1 ? null : "on bodies " + Splats.onBodies())
+            .capture("splats_player", 1).until("player", 200, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                Config.get().tune.remove(Tune.SPLAT_HOLD);
+                Config.get().tune.remove(Tune.SPLAT_SLIDE);
+                if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+    }
+
+    /** Named only: a snowball fight filmed, balls one after another, then the splats sliding off. */
+    private static void splatsClip(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "weather clear");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:plains");
+            cmd(srv, "fill -8 " + (Y - 1) + " -8 8 " + (Y - 1) + " 8 minecraft:grass_block");
+            cmd(srv, "fill -8 " + Y + " -8 8 " + (Y + 6) + " 8 minecraft:air");
+            cmd(srv, "fill -4 " + Y + " 4 4 " + (Y + 3) + " 4 minecraft:spruce_planks");
+            cmd(srv, "fill -1 " + (Y + 1) + " 4 0 " + (Y + 2) + " 4 minecraft:glass_pane[east=true,west=true]");
+            summon(srv, "cow", -1.6, 2.4, 90, "");
+            summon(srv, "villager", 1.6, 2.4, 180, "");
+            cmd(srv, "tp @p 0.0 " + (Y + 0.15) + " -0.1 0 6");
+            Config.get().tune.put(Tune.SPLAT_HOLD, 60.0);
+            Config.get().tune.put(Tune.SPLAT_SLIDE, 90.0);
+        }).run(mc -> {
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            }).waitTicks(60)
+            .run(mc -> mc.gui.hud.getChat().clearMessages(true))
+            .capture("splatsclip", 600)
+            .waitTicks(10).server(srv -> ball(srv, -0.6, 2.6, -0.5))
+            .waitTicks(8).server(srv -> ball(srv, -1.6, 0.95, -0.5))
+            .waitTicks(8).server(srv -> ball(srv, 0.7, 2.3, -0.5))
+            .waitTicks(8).server(srv -> ball(srv, 1.6, 1.75, -0.5))
+            .waitTicks(8).server(srv -> ball(srv, 0.1, 2.4, -0.5))
+            .until("splatsclip frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .check("filmed", mc -> null)
+            .run(mc -> {
+                Config.get().tune.remove(Tune.SPLAT_HOLD);
+                Config.get().tune.remove(Tune.SPLAT_SLIDE);
+                if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+    }
+
+    /** Named only: northern lights and the deeper night sky, with improved transparency off and then on. */
+    private static void sky(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "weather clear");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:snowy_plains");
+            cmd(srv, "time set 18000");
+            cmd(srv, "tp @p 0.5 " + (Y + 2) + " 0.5 180 -35");
+            Config.get().auroraNights = 1;
+        }).run(mc -> {
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            }).waitTicks(300)
+            .capture("sky_plain", 1).until("sky", 200, mc -> !SelfTest.capturing())
+            .run(mc -> mc.options.improvedTransparency().set(true))
+            .waitTicks(100)
+            .capture("sky_oit", 1).until("sky oit", 200, mc -> !SelfTest.capturing())
+            .check("sky drawn", mc -> null)
+            .run(mc -> {
+                mc.options.improvedTransparency().set(false);
+                Config.get().auroraNights = 3;
+                if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            })
+            .server(srv -> cmd(srv, "time set 6000"));
+    }
+
+    /** Named only: snow particles born just inside a stone wall, where the cell has no light; none may show black. */
+    private static void dark(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "weather clear");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fill -4 " + (Y - 1) + " -4 4 " + (Y - 1) + " 4 minecraft:stone");
+            cmd(srv, "tp @p 0.5 " + (Y - 0.4) + " -0.2 0 40");
+        }).run(mc -> {
+                if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            }).waitTicks(40)
+            .each(8, mc -> {
+                var snowball = new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, net.minecraft.world.item.Items.SNOWBALL);
+                var block = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+                    net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState());
+                mc.level.addParticle(snowball, -0.2, Y - 0.03, 1.3, 0, 0, 0);
+                mc.level.addParticle(block, 0.5, Y - 0.03, 1.3, 0, 0, 0);
+                mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, 1.2, Y - 0.03, 1.3, 0, 0, 0);
+            })
+            .capture("dark", 1).until("dark frame", 200, mc -> !SelfTest.capturing())
+            .check("particles filmed", mc -> null)
+            .run(mc -> {
+                if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+            });
+    }
+
+    /** A snowball flying south from x, h above the floor, z. */
+    private static void ball(MinecraftServer srv, double x, double h, double z) {
+        cmd(srv, "summon snowball " + x + " " + (Y + h) + " " + z + " {Motion:[0.0d,0.03d,0.7d]}");
+    }
+
+    private static void snowPlayer(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode survival @p");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 8) + " 16 minecraft:plains");
+            cmd(srv, "fill -8 " + (Y - 1) + " -8 8 " + (Y - 1) + " 8 minecraft:snow_block");
+            cmd(srv, "fill -8 " + Y + " -8 8 " + (Y + 6) + " 8 minecraft:air");
+            cmd(srv, "tp @p 0.5 " + Y + " 0.5 0 5");
+            Config.get().tune.put(Tune.BACKS_FILL, 100.0);
+            cmd(srv, "weather rain");
+        }).run(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT))
+            .until("snow on player", 1200, mc -> SnowBacks.most() > 0.35f)
+            .capture("player_young", 1).until("young", 200, mc -> !SelfTest.capturing())
+            .until("thick snow", 1200, mc -> SnowBacks.most() > 0.8f)
+            .capture("player_full", 1).until("full", 200, mc -> !SelfTest.capturing())
             .server(srv -> cmd(srv, "weather clear"));
     }
 

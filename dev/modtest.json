@@ -5,12 +5,14 @@
   "props": {
     "let_it_snow.selftest.mode": "{mode}",
     "let_it_snow.selftest.scene": "{scene}",
-    "let_it_snow.selftest.pvdense": "{pvdense}"
+    "let_it_snow.selftest.pvdense": "{pvdense}",
+    "let_it_snow.selftest.cam": "{cam}"
   },
   "defaults": {
     "mode": "full",
     "scene": "all",
-    "pvdense": "false"
+    "pvdense": "false",
+    "cam": ""
   },
   "fabric_api": true,
   "warm": true,
@@ -27,7 +29,7 @@
       "unit": [],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric",
           "vars": {
             "scene": "smoke"
@@ -37,36 +39,40 @@
     },
     "full": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric",
           "vars": {
-            "scene": ["smoke", "icicles", "snowbacks", "hush"]
+            "scene": [
+              "smoke",
+              "icicles",
+              "snowbacks",
+              "hush"
+            ]
           }
         }
-      ],
-      "mp": [
-        "join"
       ]
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric",
           "vars": {
-            "scene": ["smoke", "icicles", "snowbacks", "hush"]
+            "scene": [
+              "smoke",
+              "icicles",
+              "snowbacks",
+              "hush"
+            ]
           }
         }
-      ],
-      "mp": [
-        "join"
       ]
     }
   },
@@ -110,7 +116,9 @@
             "wait": "Guest joined the game",
             "timeout": 240
           }
-        ]
+        ],
+        "mc": "26.4",
+        "loader": "fabric"
       }
     }
   }

@@ -2,6 +2,7 @@ package io.github.profetgit.letitsnow.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.letitsnow.RenderPass;
+import io.github.profetgit.letitsnow.breath.Fog;
 import io.github.profetgit.letitsnow.breath.Puff;
 import io.github.profetgit.letitsnow.prints.Prints;
 import io.github.profetgit.letitsnow.snow.SnowBacks;
@@ -22,6 +23,10 @@ public abstract class LevelRendererMixin {
         WindowGlass.submit(pass);
         Prints.submit(pass);
         SnowBacks.submit(pass);
+        io.github.profetgit.letitsnow.snow.Splats.submit(pass);
         Puff.submit(pass);
+        Fog.submit(pass);
+        io.github.profetgit.letitsnow.sky.NightSky.submit(pass);
+        io.github.profetgit.letitsnow.sky.Aurora.submit(pass);
     }
 }

@@ -3,7 +3,7 @@ package io.github.profetgit.letitsnow.sound;
 import io.github.profetgit.letitsnow.Config;
 import io.github.profetgit.letitsnow.LetItSnow;
 import io.github.profetgit.letitsnow.Tune;
-import io.github.profetgit.letitsnow.winter.Winter;
+import io.github.profetgit.letitsnow.snow.Cold;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -52,8 +52,8 @@ public final class Hush {
         ear = mc.player.getEyePosition();
         near = (float) Tune.get(Tune.HUSH_NEAR);
         far = (float) Math.max(near + 1, Tune.get(Tune.HUSH_FAR));
-        gain = (float) Mth.clamp(Tune.get(Tune.HUSH_GAIN), 0, 1);
-        high = (float) Mth.clamp(Tune.get(Tune.HUSH_HIGH), 0, 1);
+        gain = (float) Math.clamp(Tune.get(Tune.HUSH_GAIN), 0, 1);
+        high = (float) Math.clamp(Tune.get(Tune.HUSH_HIGH), 0, 1);
         if (--wait <= 0) {
             wait = 10;
             float now = snowy(mc.level, mc.player.blockPosition()) ? 1 : 0;
@@ -84,8 +84,7 @@ public final class Hush {
     private static boolean snowy(ClientLevel world, BlockPos me) {
         Config c = Config.get();
         if (!c.enabled || !c.hush || !world.isRaining()) return false;
-        if (!Winter.cold(world, me)) return false;
-        if (Winter.progress() > 0.5f) return true;
+        if (!Cold.at(world, me)) return false;
         int covered = 0;
         for (int dx = -8; dx <= 8; dx += 4)
             for (int dz = -8; dz <= 8; dz += 4) {
@@ -105,7 +104,7 @@ public final class Hush {
             AL10.alGetSource3f(source, AL10.AL_POSITION, x, y, z);
             Vec3 at = new Vec3(x[0], y[0], z[0]);
             if (!indoors || open(at))
-                amount = level * Mth.clamp((float) (ear.distanceTo(at) - near) / (far - near), 0, 1);
+                amount = level * Math.clamp((float) (ear.distanceTo(at) - near) / (far - near), 0, 1);
         }
         if (amount <= 0) {
             // only lift what we set, so other sound mods keep their own filters

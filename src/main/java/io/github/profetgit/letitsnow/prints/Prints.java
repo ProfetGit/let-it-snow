@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import io.github.profetgit.letitsnow.winter.Winter;
 import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.pop.ShaderPack;
 import net.minecraft.world.level.LightLayer;
@@ -100,8 +99,6 @@ public final class Prints {
     private static final class Part {
         BlockPos pos;
         BlockState state;
-        /** On the snow of an arrived winter, which lies over this block only in the picture. */
-        boolean winter;
         /** On the snow this mod lays on steps, ledges and sheltered tops, which lies over the block only in the picture. */
         boolean cap;
         final List<int[]> cells = new ArrayList<>();
@@ -257,9 +254,7 @@ public final class Prints {
 
     /** The soft surface a foot at this height rests on, or null. */
     private static BlockPos ground(ClientLevel level, double x, double y, double z) {
-        // winter snow: the foot stands on the block below it
         BlockPos under = BlockPos.containing(x, y - 0.05, z);
-        if (Math.abs(y - under.getY() - 1) < 0.06 && Winter.shown(level, under) && level.getBlockState(under.above()).isAir()) return under;
         // the mod's own snow on a step, slab or sheltered top: the foot stands on the block, the print lies on the snow
         double capped = SnowCaps.ground(level, under, x, z);
         if (!Double.isNaN(capped) && Math.abs(y - capped) < 0.06) return under;
@@ -296,8 +291,7 @@ public final class Prints {
                     part.state = level.getBlockState(p);
                     double capped = SnowCaps.ground(level, p, (ix + 0.5) / 16, (iz + 0.5) / 16);
                     part.cap = !Double.isNaN(capped) && !soft(part.state);
-                    part.winter = !part.cap && Winter.shown(level, p) && level.getBlockState(p.above()).isAir();
-                    part.y = (part.cap ? capped + SnowCaps.depth(level, p) : p.getY() + (part.winter ? 1.125 : part.state.getShape(level, p).max(Direction.Axis.Y))) + 0.002;
+                    part.y = (part.cap ? capped + SnowCaps.depth(level, p) : p.getY() + part.state.getShape(level, p).max(Direction.Axis.Y)) + 0.002;
                     parts.put(p, part);
                     print.parts.add(part);
                 }
@@ -315,7 +309,7 @@ public final class Prints {
         boolean weather = level.getRainLevel(1) > 0.2f;
         for (Iterator<Print> it = PRINTS.iterator(); it.hasNext(); ) {
             Print p = it.next();
-            p.parts.removeIf(part -> level.getBlockState(part.pos) != part.state || part.winter && !Winter.shown(level, part.pos)
+            p.parts.removeIf(part -> level.getBlockState(part.pos) != part.state
                 || (part.cap ? SnowCaps.depth(level, part.pos) == 0 : !level.getBlockState(part.pos.above()).getShape(level, part.pos.above()).isEmpty()));
             if (p.parts.isEmpty()) {
                 it.remove();
@@ -341,7 +335,7 @@ public final class Prints {
             double gone = Math.max(0, (p.age / life - 0.65) / 0.35);
             for (Part part : p.parts) {
                 if (part.pos.distToCenterSqr(pass.cam) > range * range) continue;
-                BlockState surface = part.winter || part.cap ? Blocks.SNOW.defaultBlockState() : part.state;
+                BlockState surface = part.cap ? Blocks.SNOW.defaultBlockState() : part.state;
                 // the tint is lit like the ground it lies on: a fixed colour would shine pale on snow at night
                 int rgb = shade(colour(surface), lamp(pass, part.cap ? SnowCaps.light(Minecraft.getInstance().level, part.pos) : part.pos.above()));
                 double deep = depth(surface);

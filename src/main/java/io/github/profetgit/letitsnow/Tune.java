@@ -17,9 +17,16 @@ public final class Tune {
     /** Ticks of steady snowfall for an animal's back to fill with snow. */
     public static final String BACKS_FILL = def("backs.fill", 1500);
 
-    // arriving winter: seconds to cover or thaw, chunk sections re-meshed per tick
-    public static final String WINTER_SECONDS = def("winter.seconds", 120);
-    public static final String WINTER_REMESH = def("winter.remesh", 12);
+
+    /** Ticks a snowball splat sits, then ticks it takes to slide off. */
+    public static final String SPLAT_HOLD = def("splat.hold", 120);
+    public static final String SPLAT_SLIDE = def("splat.slide", 100);
+
+    /** Northern lights: the warmest biome temperature that gets them. */
+    public static final String AURORA_TEMP = def("aurora.temp", 0.3);
+    public static final String NIGHTSKY_GALAXY = def("nightsky.galaxy", 1);
+    public static final String NIGHTSKY_STARS = def("nightsky.stars", 1);
+    public static final String NIGHTSKY_HALO = def("nightsky.halo", 1);
 
     /** Ticks per icicle phase while it snows; 2.5 times that in dry cold. */
     public static final String ICE_PHASE = def("ice.phase", 1200);
@@ -72,6 +79,20 @@ public final class Tune {
     public static final String HUSH_FAR = def("hush.far", 24);
     public static final String HUSH_GAIN = def("hush.gain", 0.25);
     public static final String HUSH_HIGH = def("hush.high", 0.03);
+
+    // blizzard: flakes a tick at full strength, blocks around the player they fill, blocks a tick of flight, gust from which
+    // snowfall turns to blizzard, and a fixed strength 0..1 (test, 0 = by the weather)
+    public static final String BLIZZARD_DENSITY = def("blizzard.density", 7);
+    public static final String BLIZZARD_RANGE = def("blizzard.range", 16);
+    public static final String BLIZZARD_SPEED = def("blizzard.speed", 0.55);
+    public static final String BLIZZARD_GUST = def("blizzard.gust", 0.6);
+    public static final String BLIZZARD_FORCE = def("blizzard.force", 0);
+
+    // breath on glass: ticks a patch of mist stays whole, ticks it takes to clear from the rim to the middle, size and opacity factors
+    public static final String FOG_HOLD = def("breath.fog.hold", 70);
+    public static final String FOG_FADE = def("breath.fog.fade", 110);
+    public static final String FOG_SIZE = def("breath.fog.size", 0.7);
+    public static final String FOG_ALPHA = def("breath.fog.alpha", 0.34);
 
     private Tune() {}
 

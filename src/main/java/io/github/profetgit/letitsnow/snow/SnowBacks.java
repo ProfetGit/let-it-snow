@@ -17,11 +17,12 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -49,7 +50,14 @@ public final class SnowBacks {
     /** Where the back lies: height above the feet, half width, rear and front edges along the body, in blocks, at full size. */
     private record Shape(float top, float half, float rear, float front) {}
 
-    private static Shape shape(Entity e) {
+    /** Players carry snow on the hat (part 0) and on the shoulders (part 1). */
+    private static Shape shape(Entity e, int part) {
+        if (e instanceof net.minecraft.world.entity.player.Player) {
+            if (part == 0) return new Shape(1.871f, 0.25f, -0.25f, 0.25f);
+            if (part == 1) return new Shape(1.42f, 0.5f, -0.125f, 0.125f);
+            return null;
+        }
+        if (part != 0) return null;
         EntityType<?> t = e.getType();
         if (t == EntityTypes.COW) return new Shape(1.375f, 0.33f, -0.58f, 0.40f);
         // without the wool the back is lower and narrower
@@ -77,23 +85,28 @@ public final class SnowBacks {
         int light = 15728880;
         int seen;
 
-        Back(Entity e, Shape s) {
+        Back(Entity e, Shape s, int key) {
             this.shape = s;
             cols = Math.max(2, Math.round(s.half * 2 / CELL));
             rows = Math.max(2, Math.round((s.front - s.rear) / CELL));
             appear = new float[cols * rows];
             thick = new int[cols * rows];
             jitter = new float[cols * rows];
-            RandomSource r = RandomSource.create(e.getId() * 7919L + 17);
+            RandomSource r = RandomSource.create(key * 7919L + 17);
             for (int c = 0; c < cols; c++)
                 for (int w = 0; w < rows; w++) {
                     // middle first: far from the spine and the ends comes later
                     double across = Math.abs((c + 0.5) / cols - 0.5) * 2, along = Math.abs((w + 0.5) / rows - 0.5) * 2;
                     double far = Math.max(across, along * 0.8);
                     int i = c * rows + w;
-                    appear[i] = (float) Mth.clamp(far * 0.55 + r.nextDouble() * 0.4, 0, 0.92);
+                    appear[i] = (float) Math.clamp(far * 0.55 + r.nextDouble() * 0.4, 0, 0.92);
                     thick[i] = 1;
                     jitter[i] = r.nextFloat();
+                    // shoulders: only over the arms, never in the middle where the neck is
+                    if (s.half >= 0.45f && across < 0.5) {
+                        appear[i] = 9;
+                        thick[i] = 0;
+                    }
                 }
             trigger = 0.9f + r.nextFloat() * 0.1f;
             wait = 100 + r.nextInt(300);
@@ -116,7 +129,7 @@ public final class SnowBacks {
 
     /** The render state of an animal being drawn gets its shudder (degrees of twist) from the entity. */
     public static void note(Entity e, Object state, float partial) {
-        Back b = BACKS.get(e.getId());
+        Back b = BACKS.get(e.getId() * 2);
         if (b == null || b.shaking <= 0) {
             TWIST.remove(state);
             return;
@@ -132,9 +145,9 @@ public final class SnowBacks {
 
     private static float twist(Back b, float partial) {
         float t = SHAKE - (b.shaking - partial);
-        float x = Mth.clamp(t / SHAKE, 0, 1);
+        float x = Math.clamp(t / SHAKE, 0, 1);
         // eases in over the first few ticks and out over the last, at a slow enough beat to read as a body swing
-        float in = Mth.clamp(t / 4f, 0, 1), out = 1 - x;
+        float in = Math.clamp(t / 4f, 0, 1), out = 1 - x;
         float env = in * in * (3 - 2 * in) * out * out * (3 - 2 * out);
         return Mth.sin(t * 1.15f) * 8f * Math.min(1, env * 2.2f);
     }
@@ -149,17 +162,20 @@ public final class SnowBacks {
         double fill = Math.max(100, Tune.get(Tune.BACKS_FILL));
         int stamp = (int) (level.getGameTime() & 0x3fffffff);
         for (Entity e : level.entitiesForRendering()) {
-            Shape s = shape(e);
-            if (s == null || !(e instanceof LivingEntity l) || !e.isAlive() || e.distanceToSqr(mc.player) > 48 * 48) continue;
-            Back b = BACKS.get(e.getId());
-            if (b == null || !b.shape.equals(s)) BACKS.put(e.getId(), b = new Back(e, s));
+            if (!(e instanceof LivingEntity l) || !e.isAlive() || e.distanceToSqr(mc.player) > 48 * 48) continue;
+            for (int part = 0; part < 2; part++) {
+            Shape s = shape(e, part);
+            if (s == null) continue;
+            int key = e.getId() * 2 + part;
+            Back b = BACKS.get(key);
+            if (b == null || !b.shape.equals(s)) BACKS.put(key, b = new Back(e, s, key));
             b.seen = stamp;
             if (b.shaking > 0) {
                 if (--b.shaking == 0) b.amount = 0;
                 continue;
             }
             BlockPos head = BlockPos.containing(e.getX(), e.getBoundingBox().maxY, e.getZ());
-            b.light = LightCoordsUtil.getLightCoords(level, head);
+            b.light = io.github.profetgit.letitsnow.fx.Light.at(level, head);
             boolean open = level.canSeeSky(head) && !e.isInWater() && !l.isPassenger() && !e.isVehicle();
             boolean snowing = open && level.getRainLevel(1) > 0.2f && level.getPrecipitationAt(head) == Biome.Precipitation.SNOW;
             if (snowing) {
@@ -168,7 +184,12 @@ public final class SnowBacks {
             } else if (b.amount > 0.12f) b.idle++;
             boolean wet = e.isInWater() || e.isVehicle();
             boolean startled = l.hurtTime > 0;
-            if (b.amount >= b.trigger || b.amount > 0.12f && (b.idle > b.wait || wet || startled)) shake(level, e, b);
+            boolean player = e instanceof net.minecraft.world.entity.player.Player;
+            Back sib = player ? BACKS.get(key ^ 1) : null;
+            boolean together = sib != null && sib.shaking > 0 && sib.shaking < SHAKE;
+            boolean run = player && (e.isSprinting() || !e.onGround() && e.getDeltaMovement().y > 0.2 && !e.isInWater());
+            if (b.amount >= b.trigger || b.amount > 0.12f && (b.idle > b.wait || wet || startled || run || together)) shake(level, e, b);
+            }
         }
         for (Iterator<Back> it = BACKS.values().iterator(); it.hasNext(); ) {
             Back b = it.next();
@@ -193,9 +214,9 @@ public final class SnowBacks {
             double out = Math.signum(across == 0 ? 1 : across) * (0.04 + RANDOM.nextDouble() * 0.1);
             double vx = sx * out + (RANDOM.nextDouble() - 0.5) * 0.03, vz = sz * out + (RANDOM.nextDouble() - 0.5) * 0.03;
             double vy = 0.04 + RANDOM.nextDouble() * 0.1;
-            level.addParticle(i % 3 == 0 ? ParticleTypes.ITEM_SNOWBALL : ParticleTypes.SNOWFLAKE, x, y, z, vx, vy, vz);
+            level.addParticle(i % 3 == 0 ? new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL) : ParticleTypes.SNOWFLAKE, x, y, z, vx, vy, vz);
         }
-        level.playLocalSound(e.getX(), e.getY(), e.getZ(), SoundEvents.SNOW_BREAK, SoundSource.NEUTRAL, 0.35f, 1.5f, false);
+        level.playLocalSound(e.getX(), e.getY(), e.getZ(), SoundEvents.SNOW.breakSound().orElseThrow().value(), SoundSource.NEUTRAL, 0.35f, 1.5f, false);
     }
 
     private static float scale(Entity e) {
@@ -210,14 +231,18 @@ public final class SnowBacks {
     public static void submit(RenderPass pass) {
         Minecraft mc = Minecraft.getInstance();
         if (BACKS.isEmpty() || mc.level == null || !Config.get().enabled || !Config.get().snowBacks) return;
-        float partial = (float) Mth.clamp(Clock.now() - Clock.ticks(), 0, 1);
+        float partial = (float) Math.clamp(Clock.now() - Clock.ticks(), 0, 1);
         List<Object[]> draw = new ArrayList<>();
         for (Entity e : mc.level.entitiesForRendering()) {
-            Back b = BACKS.get(e.getId());
-            if (b == null || b.amount <= 0.02f || !e.isAlive() || e.isVehicle()) continue;
+            if (e instanceof net.minecraft.world.entity.player.Player p && (p.isSpectator() || p.isInvisible() || p.getPose() != net.minecraft.world.entity.Pose.STANDING
+                || e == mc.player && mc.options.getCameraType().isFirstPerson())) continue;
             double dx = e.getX() - pass.cam.x, dz = e.getZ() - pass.cam.z;
             if (dx * dx + dz * dz > 64 * 64) continue;
-            draw.add(new Object[] {e, b});
+            for (int part = 0; part < 2; part++) {
+                Back b = BACKS.get(e.getId() * 2 + part);
+                if (b == null || b.amount <= 0.02f || !e.isAlive() || e.isVehicle()) continue;
+                draw.add(new Object[] {e, b});
+            }
         }
         if (draw.isEmpty()) return;
         double cx = pass.cam.x, cy = pass.cam.y, cz = pass.cam.z;
@@ -226,6 +251,11 @@ public final class SnowBacks {
         });
     }
 
+    /** A hat patch turns and nods with the head: yaw against the body and pitch, around the neck. */
+    private static boolean headOn, armsOn;
+    private static float armL, armR, armPivot;
+    private static float hSin, hCos, pSin, pCos, pivot;
+
     private static void paint(PoseStack.Pose pose, VertexConsumer buffer, Entity e, Back b, float partial, double cx, double cy, double cz) {
         float scale = scale(e);
         Shape s = b.shape;
@@ -233,6 +263,22 @@ public final class SnowBacks {
         float sin = Mth.sin(yaw), cos = Mth.cos(yaw);
         double px = Mth.lerp(partial, e.xOld, e.getX()) - cx, py = Mth.lerp(partial, e.yOld, e.getY()) - cy,
             pz = Mth.lerp(partial, e.zOld, e.getZ()) - cz;
+        headOn = e instanceof net.minecraft.world.entity.player.Player && s.top > 1.6f;
+        if (headOn) {
+            LivingEntity le = (LivingEntity) e;
+            float d = Mth.wrapDegrees(Mth.rotLerp(partial, le.yHeadRotO, le.yHeadRot) - Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot)) * Mth.DEG_TO_RAD;
+            float p = Mth.lerp(partial, le.xRotO, le.getXRot()) * Mth.DEG_TO_RAD;
+            hSin = Mth.sin(d); hCos = Mth.cos(d); pSin = Mth.sin(p); pCos = Mth.cos(p);
+            pivot = 1.42f * scale;
+        }
+        armsOn = e instanceof net.minecraft.world.entity.player.Player && s.half >= 0.45f;
+        if (armsOn) {
+            LivingEntity le = (LivingEntity) e;
+            float pos = le.walkAnimation.position(partial) * 0.6662f, spd = le.walkAnimation.speed(partial);
+            armL = Mth.cos(pos) * spd;
+            armR = Mth.cos(pos + Mth.PI) * spd;
+            armPivot = 1.29f * scale;
+        }
         float fall = b.shaking > 0 ? 1 - (b.shaking - partial) / SHAKE : 0;
         float amount = b.amount;
         float[] heights = new float[b.cols * b.rows];
@@ -266,6 +312,24 @@ public final class SnowBacks {
     /** Body frame to world: x across the back, z along it towards the head. */
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, int light, double px, double py, double pz, float sin, float cos,
                                float x, float y, float z, float u, float v, float nx, float ny, float nz) {
+        if (armsOn) {
+            float th = x > 0 ? armL : armR, sn = Mth.sin(th), cs = Mth.cos(th);
+            float h = y - armPivot;
+            float z2 = h * sn + z * cs;
+            y = armPivot + h * cs - z * sn;
+            z = z2;
+            float nz2 = ny * sn + nz * cs;
+            ny = ny * cs - nz * sn;
+            nz = nz2;
+        }
+        if (headOn) {
+            float yy = y - pivot;
+            float z1 = z * pCos + yy * pSin, y1 = yy * pCos - z * pSin;
+            float x2 = x * hCos - z1 * hSin, z2 = x * hSin + z1 * hCos;
+            float nz1 = nz * pCos + ny * pSin, ny1 = ny * pCos - nz * pSin;
+            float nx2 = nx * hCos - nz1 * hSin, nz2 = nx * hSin + nz1 * hCos;
+            x = x2; z = z2; y = y1 + pivot; nx = nx2; ny = ny1; nz = nz2;
+        }
         double wx = px + cos * x - sin * z, wz = pz + sin * x + cos * z;
         float nwx = cos * nx - sin * nz, nwz = sin * nx + cos * nz;
         buffer.addVertex(pose, (float) wx, (float) (py + y), (float) wz).setColor(-1).setUv(0.5f, 0.5f)

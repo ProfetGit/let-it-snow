@@ -66,4 +66,4 @@ tasks.named<Jar>("jar") {
 }
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
-if (mc == "26.3") apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
+if (mc == "26.4") apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))

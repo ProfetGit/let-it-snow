@@ -1,6 +1,5 @@
 package io.github.profetgit.letitsnow.snow;
 
-import io.github.profetgit.letitsnow.winter.Winter;
 import net.minecraft.client.model.geom.builders.UVPair;
 import com.mojang.blaze3d.platform.Transparency;
 import io.github.profetgit.letitsnow.LetItSnow;
@@ -349,7 +348,7 @@ public final class SnowCaps {
         for (int dx = 0; dx <= 15 && !cold; dx += 5)
             for (int dz = 0; dz <= 15 && !cold; dz += 5) {
                 BlockPos p = new BlockPos(x0 + dx, y0 + 15, z0 + dz);
-                cold = Winter.cold(level, p);
+                cold = Cold.at(level, p);
             }
         if (!cold) return;
         // deep underground: no open sky within reach of any drift
@@ -375,10 +374,10 @@ public final class SnowCaps {
         BlockState over = level.getBlockState(above);
         if (capped ? (inCell(s) ? over.is(Blocks.SNOW) || divider(over) : !over.isAir()) : !room(level, above) || divider(over)) return;
         // cold first: the drift lines below are the costly part, and a warm place needs none
-        if (!Winter.cold(level, pos)) return;
+        if (!Cold.at(level, pos)) return;
         if (exposed(level, s, pos) ? !capped : s.getBlock() instanceof LeavesBlock || drift(level, pos, s) == null || !roofed(level, pos)) return;
         // as far on as the game's own snow out in the open next to it; bare where it has laid none
-        int phase = Math.min(Math.max(Winter.everywhere(level) ? 2 : 0, target(level, pos, s)), most(level, pos, s));
+        int phase = Math.min(target(level, pos, s), most(level, pos, s));
         PILES.put(pos.asLong(), new Pile(phase));
         if (phase > 0 && remesh) dirty(pos);
     }
@@ -441,7 +440,7 @@ public final class SnowCaps {
      * stop it only where the line really hits them. A one-block gap (a doorway, a window) stops it, so rooms stay dry.
      */
     private static BlockPos drift(ClientLevel level, BlockPos pos, BlockState s) {
-        int reach = (int) Mth.clamp(Tune.get(Tune.SNOW_DRIFT), 0, 6);
+        int reach = (int) Math.clamp(Tune.get(Tune.SNOW_DRIFT), 0, 6);
         BlockPos best = null;
         int near = reach + 1;
         // just over the surface the snow would lie on
@@ -756,7 +755,7 @@ public final class SnowCaps {
             }
             Pile p = e.getValue();
             boolean leaf = s.getBlock() instanceof LeavesBlock;
-            double feed = level.isRaining() && Winter.cold(level, pos) ? feed(level, pos, s) : 0;
+            double feed = level.isRaining() && Cold.at(level, pos) ? feed(level, pos, s) : 0;
             boolean falling = feed > 0;
             int most = most(level, pos, s);
             // keep step with the game's own snow out in the open beside it
@@ -766,7 +765,7 @@ public final class SnowCaps {
             if (target > phase && falling) {
                 // the game's snow beside it already lies: it catches up within some seconds, slower the further it drifts in
                 if (r.nextDouble() < Math.min(1, feed) / 15) phase = Math.max(2, phase + 1);
-            } else if (target >= 2 && target < phase && !falling && !Winter.everywhere(level)) {
+            } else if (target >= 2 && target < phase && !falling) {
                 phase = target;
             } else if (leaf || falling && phase < 2) {
                 // with no snow of the game's to follow, it builds by itself while it snows

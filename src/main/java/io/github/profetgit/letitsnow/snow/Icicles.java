@@ -1,6 +1,5 @@
 package io.github.profetgit.letitsnow.snow;
 
-import io.github.profetgit.letitsnow.winter.Winter;
 import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.math.Quadrant;
 import io.github.profetgit.letitsnow.Config;
@@ -135,13 +134,12 @@ public final class Icicles {
             mask |= 1 << d.get2DDataValue();
             cut |= (long) columns << 16 * d.get2DDataValue();
         }
-        if (mask == 0 || !Winter.cold(level, cell)) return null;
+        if (mask == 0 || !Cold.at(level, cell)) return null;
         return new Shape(mask, cut);
     }
 
     /** The game's snow is to be seen close by: on the roof above, or on the ground around. */
     private static boolean lies(ClientLevel level, BlockPos cell) {
-        if (Winter.everywhere(level)) return true;
         for (int[] o : new int[][] {{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
             int x = cell.getX() + o[0], z = cell.getZ() + o[1];
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
@@ -184,7 +182,7 @@ public final class Icicles {
             int x = me.getX() + cursor % SIDE - RANGE, z = me.getZ() + cursor / SIDE - RANGE;
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             // a warm column (desert, Nether) has nothing to look for
-            if (!Winter.cold(level, p.set(x, me.getY() + 3, z)) && !Winter.cold(level, p.set(x, me.getY() + UP, z))) continue;
+            if (!Cold.at(level, p.set(x, me.getY() + 3, z)) && !Cold.at(level, p.set(x, me.getY() + UP, z))) continue;
             for (int y = me.getY() - DOWN; y <= me.getY() + UP; y++) {
                 BlockState s = level.getBlockState(p.set(x, y + 1, z));
                 if (c.snowFill) SnowCaps.found(level, p.immutable(), s);

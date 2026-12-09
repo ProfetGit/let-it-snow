@@ -1,7 +1,6 @@
 package io.github.profetgit.letitsnow.snow;
 
 import net.minecraft.world.level.BlockAndLightGetter;
-import io.github.profetgit.letitsnow.winter.Winter;
 import org.joml.Vector3fc;
 import org.joml.Vector3f;
 import net.minecraft.util.RandomSource;
@@ -29,8 +28,7 @@ public final class SnowFill {
      */
     public static BlockStateModel lifted(BlockAndLightGetter level, BlockPos pos, BlockState state, BlockStateModel model) {
         BlockState snow = state.getBlock() instanceof FlowerBedBlock ? at(level, pos, state) : null;
-        // winter everywhere's snow lies in the plant's cell without any snow block beside it
-        if (snow == null && !(state.getBlock() instanceof FlowerBedBlock && Winter.lies(level, pos.below()))) return model;
+        if (snow == null) return model;
         float rise = snow != null ? snow.getValue(SnowLayerBlock.LAYERS) / 8f : 0.125f;
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(state.getSeed(pos)), parts);

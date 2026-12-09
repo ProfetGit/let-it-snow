@@ -1,6 +1,8 @@
 package io.github.profetgit.letitsnow;
 
+import io.github.profetgit.letitsnow.blizzard.Blizzard;
 import io.github.profetgit.letitsnow.breath.Breath;
+import io.github.profetgit.letitsnow.breath.Fog;
 import io.github.profetgit.letitsnow.platform.Platform;
 import io.github.profetgit.letitsnow.prints.Prints;
 import io.github.profetgit.letitsnow.snow.Icicles;
@@ -9,7 +11,6 @@ import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.snow.SnowFill;
 import io.github.profetgit.letitsnow.snow.WindowGlass;
 import io.github.profetgit.letitsnow.sound.Hush;
-import io.github.profetgit.letitsnow.winter.Winter;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,13 +42,17 @@ public final class LetItSnow {
         Clock.tick(mc);
         WindowGlass.tick();
         Breath.tick();
+        Fog.tick();
         Prints.tick();
-        Winter.tick(mc);
         SnowFill.tick(mc);
         SnowCaps.tick(mc);
         SnowBacks.tick(mc);
+        io.github.profetgit.letitsnow.snow.Splats.tick(mc);
         Icicles.tick(mc);
         Hush.tick(mc);
+        Blizzard.tick(mc);
+        io.github.profetgit.letitsnow.sky.Aurora.tick();
+        io.github.profetgit.letitsnow.sky.NightSky.tick();
     }
 
     /** The client level is about to change (join, dimension change, respawn into a new level, disconnect). */
@@ -55,10 +60,14 @@ public final class LetItSnow {
         Clock.reset();
         WindowGlass.clear();
         Breath.clear();
+        Fog.clear();
         Prints.clear();
-        Winter.clear();
         SnowCaps.clear();
         SnowBacks.clear();
+        io.github.profetgit.letitsnow.snow.Splats.clear();
         Icicles.clear();
+        Blizzard.clear();
+        io.github.profetgit.letitsnow.sky.Aurora.clear();
+        io.github.profetgit.letitsnow.sky.NightSky.clear();
     }
 }

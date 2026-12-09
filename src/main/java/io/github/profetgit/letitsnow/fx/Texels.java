@@ -8,8 +8,11 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
+import java.util.HashMap;
+import java.util.Map;
 
 /** The white pixel that tinted geometry is drawn with, and drawing after the water. */
 public final class Texels {
@@ -23,8 +26,19 @@ public final class Texels {
         Identifier id = Identifier.fromNamespaceAndPath(LetItSnow.ID, "white");
         NativeImage image = new NativeImage(1, 1, false);
         image.setPixel(0, 0, -1);
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+        register(id, image);
         return whiteId = id;
+    }
+
+    private static final Map<Identifier, TextureResources> MADE = new HashMap<>();
+
+    /** Uploads an image made in code and takes it over: nearest, repeating. Registering an id again frees the old one. */
+    public static void register(Identifier id, NativeImage image) {
+        TextureResources made = TextureResources.from2dImage(id::toString, image);
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(made));
+        TextureResources old = MADE.put(id, made);
+        if (old != null) old.close();
     }
 
     /**

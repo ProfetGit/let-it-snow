@@ -23,14 +23,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -118,7 +116,7 @@ public final class WindowGlass {
         return s.is(Blocks.GLASS_PANE) || s.getBlock() instanceof StainedGlassPaneBlock;
     }
 
-    private static boolean glass(BlockState s) {
+    public static boolean glass(BlockState s) {
         return pane(s) || s.is(BlockTags.IMPERMEABLE) && !s.is(Blocks.BARRIER);
     }
 
@@ -256,11 +254,11 @@ public final class WindowGlass {
                         f.z = bz;
                         f.dir = d;
                         f.buried = front.is(Blocks.SNOW);
-                        f.tint = s.getBlock() instanceof net.minecraft.world.level.block.BeaconBeamBlock tinted ? tinted.getColor().getTextureDiffuseColor() & 0xFFFFFF : 0xFFFFFF;
+                        f.tint = s.getBlock() instanceof net.minecraft.world.level.block.BeaconBeamBlock tinted ? tinted.getColor() & 0xFFFFFF : 0xFFFFFF;
                         f.a0 = a0;
                         f.a1 = a1;
                         f.plane = plane;
-                        f.light = LightCoordsUtil.getLightCoords(level, n);
+                        f.light = io.github.profetgit.letitsnow.fx.Light.at(level, n);
                         f.heat = Math.clamp((level.getBrightness(LightLayer.BLOCK, n) - 8) / 5f, 0, 1);
                         f.open = level.getBrightness(LightLayer.SKY, n) > 9;
                         q.set(bx, by - 1, bz);
@@ -270,7 +268,7 @@ public final class WindowGlass {
                             int around = SnowCaps.around(level, n.immutable());
                             if (f.ledge) f.lying = around;
                             // a cold biome alone is not enough: it is snowing, or snow lies there
-                            f.snowy = level.isRaining() || around >= 1 || io.github.profetgit.letitsnow.winter.Winter.everywhere(level);
+                            f.snowy = level.isRaining() || around >= 1;
                         }
                         // the frame: every side and corner where the glass does not go on
                         int ux = d.getAxis() == Direction.Axis.Z ? 1 : 0, uz = 1 - ux, bit = 0, mask = 0;
@@ -382,7 +380,7 @@ public final class WindowGlass {
         NativeImage img = new NativeImage(16, 16, true);
         for (int i = 0; i < 256; i++) img.setPixel(i % 16, i / 16, snowTexel(mask, variant, i % 16, i / 16));
         Identifier id = Identifier.fromNamespaceAndPath(LetItSnow.ID, "glass/" + key);
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, img));
+        io.github.profetgit.letitsnow.fx.Texels.register(id, img);
         // never the emissive type: a shader pack makes it glow, far whiter than the snow beside the window
         type = RenderTypes.entityTranslucent(id);
         TEXTURES.put(key, type);

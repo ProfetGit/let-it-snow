@@ -20,19 +20,29 @@ public final class Config {
     private static Path file;
 
     public boolean enabled = true;
-    /** Winter that arrives: snow comes down over natural ground, and leaves again when switched off. */
-    public boolean winter;
     /** Snow drawn around fences, plants and other thin blocks standing in it. */
     public boolean snowFill = true;
     public boolean icicles = true;
     /** Snow collecting on the backs of cows, sheep and horses out in snowfall. */
     public boolean snowBacks = true;
+    /** Thrown snowballs leave a splat of snow where they hit. */
+    public boolean snowballSplats = true;
     /** Windows: snow frame and sill snow. */
     public boolean glassFrost = true;
     /** Far-off sounds muffled while snow falls on covered ground. */
     public boolean hush = true;
+    /** Snow driven sideways by gusts and thunder. */
+    public boolean blizzard = true;
+    /** Green light curtains on some clear nights in snowy places. */
+    public boolean aurora = true;
+    /** Northern lights show on one night in this many (1 = every night, when it is clear and cold). */
+    public int auroraNights = 3;
+    /** Milky Way, extra twinkling stars, moon halo. */
+    public boolean nightSky = true;
     public boolean footprints = true;
     public boolean breath = true;
+    /** Breath that reaches glass fogs it. */
+    public boolean breathFog = true;
     /** Your own breath in first person. */
     public boolean ownBreath = true;
     /** Entity ids that breathe on top of the built-in list, and ids from the list that should not. */

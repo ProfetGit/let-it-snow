@@ -4,7 +4,6 @@ package io.github.profetgit.letitsnow.ui;
 import io.github.profetgit.profetsettings.Gfx;
 import io.github.profetgit.profetsettings.Skin;
 import java.util.Random;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 
@@ -56,7 +55,7 @@ final class Diorama {
     private static void art(Gfx g, Identifier tex, float x, float y, int u, int v, int w, int h, int tw, int th) {
         g.pushTranslate(x, y);
         g.g.pose().scale(0.5f, 0.5f);
-        g.g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, u, v, w, h, tw, th, g.a(0xFFFFFFFF));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, 0, 0, u, v, w, h, tw, th, g.a(0xFFFFFFFF));
         g.pop();
     }
 
@@ -113,12 +112,12 @@ final class Diorama {
         float ox, float oy, float ux, float uy, float vx, float vy) {
         g.g.pose().pushMatrix();
         g.g.pose().mul(new Matrix3x2f(ux / 16, uy / 16, vx / 16, vy / 16, ox, oy));
-        g.g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0, 0, 16, 16, 16, 16, g.a(tint));
-        if (cracks != null) g.g.blit(RenderPipelines.GUI_TEXTURED, cracks, 0, 0, 0, 0, 16, 16, 16, 16, g.a(0x70000000));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, 0, 0, 0, 0, 16, 16, 16, 16, g.a(tint));
+        if (cracks != null) g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, cracks, 0, 0, 0, 0, 16, 16, 16, 16, g.a(0x70000000));
         g.g.pose().popMatrix();
         g.g.pose().pushMatrix();
         g.g.pose().mul(new Matrix3x2f(ux / sw, uy / sw, vx / sh, vy / sh, ox, oy));
-        g.g.blit(RenderPipelines.GUI_TEXTURED, shade, 0, 0, 0, 0, sw, sh, sw, sh, g.a(0xFFFFFFFF));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, shade, 0, 0, 0, 0, sw, sh, sw, sh, g.a(0xFFFFFFFF));
         g.g.pose().popMatrix();
     }
 
@@ -128,7 +127,7 @@ final class Diorama {
         g.g.pose().scale(size / 2, size / 2);
         float a = g.alpha;
         g.alpha *= Math.min(1, size);
-        g.g.blit(RenderPipelines.GUI_TEXTURED, SHADOW, -96, -56, 0, 0, 192, 112, 192, 112, g.a(0xFFFFFFFF));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SHADOW, -96, -56, 0, 0, 192, 112, 192, 112, g.a(0xFFFFFFFF));
         g.alpha = a;
         g.pop();
     }
@@ -142,7 +141,7 @@ final class Diorama {
     private static void quad(Gfx g, Identifier tex, int tint, float ox, float oy, float ux, float uy) {
         g.g.pose().pushMatrix();
         g.g.pose().mul(new Matrix3x2f(ux / 16, uy / 16, 0, TALL / 16, ox, oy));
-        g.g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0, 0, 16, 16, 16, 16, g.a(tint));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, 0, 0, 0, 0, 16, 16, 16, 16, g.a(tint));
         g.g.pose().popMatrix();
     }
 
@@ -186,7 +185,7 @@ final class Diorama {
         if ((0.61 * (rx + rz) + 0.5 * (ry - 0.5) >= 0) != front) return;
         g.pushTranslate(sx(cx, rx, rz) - s / 2, sy(floor, rx, ry, rz) - s / 2);
         g.g.pose().scale(s / 8, s / 8);
-        g.g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, u0, v0, 8, 8, 4, 4, 16, 16, g.a(LIT_CHIP));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, 0, 0, u0, v0, 8, 8, 4, 4, 16, 16, g.a(LIT_CHIP));
         g.pop();
     }
 
@@ -205,10 +204,10 @@ final class Diorama {
         g.g.pose().scale((float) (wide * 1.5), (float) (tall * 1.5));
         for (int i = copies - 2; i >= 0; i--) {
             g.pushTranslate(COPIES[i][0] / 1.5f, COPIES[i][1] / 1.5f);
-            g.g.blit(RenderPipelines.GUI_TEXTURED, tex, -8, -16, 0, 0, 16, 16, 16, 16, g.a(0xFFB4ACB4));
+            g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, -8, -16, 0, 0, 16, 16, 16, 16, g.a(0xFFB4ACB4));
             g.pop();
         }
-        g.g.blit(RenderPipelines.GUI_TEXTURED, tex, -8, -16, 0, 0, 16, 16, 16, 16, g.a(0xFFFFFFFF));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, -8, -16, 0, 0, 16, 16, 16, 16, g.a(0xFFFFFFFF));
         g.pop();
     }
 
@@ -218,7 +217,7 @@ final class Diorama {
         g.alpha *= (float) Math.max(0, Math.min(1, 1 - height * 0.7));
         g.pushTranslate(x, y);
         g.g.pose().scale(size / 2, size / 2);
-        g.g.blit(RenderPipelines.GUI_TEXTURED, ITEM_SHADOW, -32, -16, 0, 0, 64, 32, 64, 32, g.a(0xFFFFFFFF));
+        g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, ITEM_SHADOW, -32, -16, 0, 0, 64, 32, 64, 32, g.a(0xFFFFFFFF));
         g.pop();
         g.alpha = a;
     }

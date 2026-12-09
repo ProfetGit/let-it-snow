@@ -13,14 +13,12 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -60,6 +58,7 @@ public final class Puff extends SingleQuadParticle {
     private final float solid;
     public final boolean own;
     private int frame;
+    private boolean misted;
     private final boolean mirrored = RANDOM.nextBoolean();
     private final int shape = RANDOM.nextInt(SHAPES);
 
@@ -150,8 +149,8 @@ public final class Puff extends SingleQuadParticle {
                     }
             }
         }
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
-        return new Layer(true, id, RenderPipelines.TRANSLUCENT_PARTICLE, RenderPipelines.OIT_PARTICLE);
+        io.github.profetgit.letitsnow.fx.Texels.register(id, image);
+        return new Layer(true, id, SingleQuadParticle.Layer.TRANSLUCENT.pipelineProvider());
     }
 
     @Override
@@ -177,12 +176,16 @@ public final class Puff extends SingleQuadParticle {
         vy = climb + (vy - climb) * (1 - drag) + (RANDOM.nextDouble() - 0.5) * 0.0012;
         vz = az + (vz - az) * (1 - drag) + (RANDOM.nextDouble() - 0.5) * 0.002;
         double reach = quadSize * 0.3;
-        if (blocked(x + vx + Math.signum(vx) * reach, y, z)) vx = 0;
-        else x += vx;
+        if (blocked(x + vx + Math.signum(vx) * reach, y, z)) {
+            if (!misted && Math.abs(vx) > 0.0015) misted = Fog.touch(level, true, vx > 0, x + vx + Math.signum(vx) * reach, y, z, quadSize, solid);
+            vx = 0;
+        } else x += vx;
         if (blocked(x, y + vy + Math.signum(vy) * reach, z)) vy = 0;
         else y += vy;
-        if (blocked(x, y, z + vz + Math.signum(vz) * reach)) vz = 0;
-        else z += vz;
+        if (blocked(x, y, z + vz + Math.signum(vz) * reach)) {
+            if (!misted && Math.abs(vz) > 0.0015) misted = Fog.touch(level, false, vz > 0, x, y, z + vz + Math.signum(vz) * reach, quadSize, solid);
+            vz = 0;
+        } else z += vz;
         setPos(x, y, z);
         while (frame < FRAMES - 1 && age >= ENDS[frame] * lifetime) frame++;
     }

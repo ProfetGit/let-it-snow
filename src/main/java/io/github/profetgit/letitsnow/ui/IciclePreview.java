@@ -6,7 +6,6 @@ import io.github.profetgit.profetsettings.Ctx;
 import io.github.profetgit.profetsettings.Gfx;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 // A roof block: icicles grow under it in the mod's three phases, an axe breaks it, they drop and shatter.
@@ -106,7 +105,7 @@ final class IciclePreview extends Stage {
                     Diorama.groundShadow(g, sx, foot, 0.4f, (at - bottom) * 0.5);
                     g.pushTranslate(sx - Diorama.TALL / 2, cy - Diorama.TALL / 2);
                     g.g.pose().scale(Diorama.TALL / 16, Diorama.TALL / 16);
-                    g.g.blit(RenderPipelines.GUI_TEXTURED, FALL, 0, 0, 32, 0, 16, 16, 48, 16, g.a(0xFFFFFFFF));
+                    g.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, FALL, 0, 0, 32, 0, 16, 16, 48, 16, g.a(0xFFFFFFFF));
                     g.pop();
                 } else {
                     Random chips = new Random(100 + side * 10 + k);
