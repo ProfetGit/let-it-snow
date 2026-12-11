@@ -1,0 +1,178 @@
+{
+  "name": "Let it snow!",
+  "repo": "let-it-snow",
+  "promo_page": "let_it_snow",
+  "theme": {
+    "ink": "#2A0A12",
+    "panel": "#8E1F30",
+    "panel_hi": "#B4394C",
+    "panel_lo": "#6E1624",
+    "headline": [
+      "#FFFFFF",
+      "#FFFFFF",
+      "#F2FAFF",
+      "#F2FAFF",
+      "#E0F1FD",
+      "#E0F1FD",
+      "#CDE7FA",
+      "#CDE7FA",
+      "#B7DCF6",
+      "#B7DCF6"
+    ]
+  },
+  "tags": {
+    "rows": [
+      [
+        "FABRIC"
+      ],
+      [
+        "26.4"
+      ]
+    ],
+    "alt": "Fabric. Minecraft 26.4."
+  },
+  "clips": [
+    {
+      "id": "hero",
+      "take": "mods/LetItSnow/dev/page/takes/hero.mp4",
+      "start": 0.0,
+      "end": 5.5,
+      "crop": [
+        1140,
+        642,
+        70,
+        40
+      ],
+      "title": "WINTER ALL AROUND",
+      "sub": "NEW SNOWFALL. SNOW SETTLES ON ANIMALS.",
+      "alt": "Winter all around: new snowfall, and snow settles on animals."
+    },
+    {
+      "id": "blizzard",
+      "take": "mods/LetItSnow/dev/page/takes/blizzard.mp4",
+      "start": 0.0,
+      "end": 5.4,
+      "crop": [
+        1218,
+        686,
+        31,
+        0
+      ],
+      "title": "THUNDER BLIZZARD",
+      "sub": "WHEN A STORM HITS THE SNOW",
+      "alt": "Thunder blizzard when a storm hits the snow."
+    },
+    {
+      "id": "aurora",
+      "take": "mods/LetItSnow/dev/page/takes/aurora.mp4",
+      "start": 0.0,
+      "end": 7.0,
+      "crop": [
+        1218,
+        686,
+        31,
+        0
+      ],
+      "title": "NORTHERN LIGHTS",
+      "sub": "FIVE LOOKS. THEY LIGHT THE LAND.",
+      "alt": "Northern lights: five looks that light the land."
+    },
+    {
+      "id": "warm",
+      "take": "mods/LetItSnow/dev/page/takes/warm.mp4",
+      "start": 1.5,
+      "end": 8.0,
+      "crop": [
+        760,
+        428,
+        233,
+        195
+      ],
+      "title": "WARM FIRES",
+      "sub": "SNOW MELTS BLOCK BY BLOCK",
+      "alt": "Warm fires melt the snow block by block."
+    }
+  ],
+  "strips": {
+    "also": {
+      "cols": [
+        [
+          "ICICLES"
+        ],
+        [
+          "SNOW AROUND FENCES"
+        ],
+        [
+          "SNOWY WINDOWS"
+        ]
+      ],
+      "alt": "Icicles. Snow around fences and plants. Snowy windows."
+    },
+    "walk": {
+      "cols": [
+        [
+          "FOOTPRINTS"
+        ],
+        [
+          "KICKED-UP SNOW"
+        ],
+        [
+          "SNOWBALL SPLATS"
+        ]
+      ],
+      "alt": "Footprints. Kicked-up snow. Snowball splats."
+    },
+    "feel": {
+      "cols": [
+        [
+          "BREATH FOGS GLASS"
+        ],
+        [
+          "SNOWY HUSH"
+        ],
+        [
+          "DEEPER NIGHT SKY"
+        ]
+      ],
+      "alt": "Cold breath that fogs glass. Snowy hush. A deeper night sky."
+    }
+  },
+  "settings": {
+    "shot": "settings-screen.png",
+    "crop": [
+      80,
+      62,
+      1840,
+      998
+    ],
+    "title": "SWITCH ANYTHING OFF",
+    "sub": "WITH LIVE PREVIEWS",
+    "alt": "The settings screen: switch anything off, with live previews."
+  },
+  "install": [
+    "**Install:** put the jar and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) in the **mods** folder.",
+    "Client side only. Minecraft 1.21.1 and 1.20.1 come in a later update."
+  ],
+  "license": "Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
+  "layout": [
+    "tags",
+    "clip:hero",
+    "title:Features",
+    "clip:blizzard",
+    "clip:aurora",
+    "clip:warm",
+    "strip:also",
+    "strip:walk",
+    "strip:feel",
+    "title:Settings",
+    "settings",
+    "install",
+    "title:More from Profet",
+    "promo",
+    "title:Support",
+    "support",
+    "title:License",
+    "license",
+    "divider"
+  ]
+}

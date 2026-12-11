@@ -1,0 +1,20 @@
+cmd time set 11800
+cmd weather clear
+cam 0 45 45 180 45
+wait 200
+shot over_s 1
+cam 45 45 0 90 45
+wait 60
+shot over_e 1
+cam 0 80 0 0 90
+wait 60
+shot top 1
+cam 0 8 30 180 8
+wait 60
+shot low_s 1
+cam 30 8 0 90 8
+wait 60
+shot low_e 1
+cam 0 8 -30 0 8
+wait 60
+shot low_n 1
