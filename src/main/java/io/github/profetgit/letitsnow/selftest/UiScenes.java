@@ -11,9 +11,35 @@ final class UiScenes {
     private UiScenes() {}
 
     static void ui(Script s) {
+        // one preview at 60 fps, for a clip: --var pvdense=<setting>
+        String one = System.getProperty("let_it_snow.selftest.pvdense", "false");
+        if (!one.equals("false") && !one.equals("true")) {
+            // "<setting>-off": the same with that switch off
+            String key = one.replace("-off", "");
+            if (!key.equals(one)) s.run(mc -> {
+                try {
+                    Config.class.getField(key).setBoolean(Config.get(), false);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            dense(s, key, key, key.equals("icicles") ? 4500 : 4000);
+            s.run(mc -> {
+                Preview.debugTime = -1;
+                mc.gui.setScreen(null);
+            });
+            return;
+        }
         preview(s, "icicles", "icicles", "", 200, 700, 2000, 2500, 2560, 2650, 3200, 3380, 3500, 3750, 4350);
         s.run(mc -> Config.get().icicles = false);
         preview(s, "icicles", "icicles", "-off", 2000, 3380, 3750);
+        for (String kind : new String[] {"enabled", "snowFill", "snowBacks", "snowballSplats", "glassFrost", "snowfall", "hush", "footprints", "breath", "ownBreath"})
+            preview(s, kind, kind, "", 800, 2000, 3200);
+        s.run(mc -> Config.get().enabled = false);
+        preview(s, "enabled", "enabled", "-off", 2000);
+        preview(s, "snowfall", "snowfall", "-off", 2000);
+        preview(s, "snowballSplats", "snowballSplats", "-off", 3200);
+        s.run(mc -> Config.get().enabled = true);
         s.run(mc -> {
             Config.get().icicles = true;
             Preview.debugTime = -1;

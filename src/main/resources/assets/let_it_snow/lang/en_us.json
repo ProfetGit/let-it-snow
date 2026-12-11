@@ -1,4 +1,14 @@
 {
   "let_it_snow.name": "Let it snow!",
-  "let_it_snow.preview.off.icicles": "Icicles are off: vanilla"
+  "let_it_snow.preview.off.icicles": "Icicles are off: vanilla",
+  "let_it_snow.preview.off.enabled": "Let it snow! is off: vanilla",
+  "let_it_snow.preview.off.snowFill": "Snow around things is off: vanilla",
+  "let_it_snow.preview.off.snowBacks": "Snowy animals are off: vanilla",
+  "let_it_snow.preview.off.snowballSplats": "Snowball splats are off: vanilla",
+  "let_it_snow.preview.off.glassFrost": "Snowy windows are off: vanilla",
+  "let_it_snow.preview.off.snowfall": "Cozy snowfall is off: vanilla",
+  "let_it_snow.preview.off.hush": "Snowy hush is off: vanilla",
+  "let_it_snow.preview.off.footprints": "Footprints are off: vanilla",
+  "let_it_snow.preview.off.breath": "Cold breath is off: vanilla",
+  "let_it_snow.preview.off.ownBreath": "Your own breath is off: vanilla"
 }

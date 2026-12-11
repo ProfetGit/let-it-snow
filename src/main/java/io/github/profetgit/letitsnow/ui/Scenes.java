@@ -8,6 +8,8 @@ public final class Scenes {
 
     public static void add(ModDef m) {
         m.scene("icicles", d -> new IciclePreview());
+        for (String kind : new String[] {"enabled", "snowFill", "snowBacks", "snowballSplats", "glassFrost", "snowfall", "hush", "footprints", "breath", "ownBreath"})
+            m.scene(kind, d -> new WinterPreview(kind));
     }
 }
 //?}
