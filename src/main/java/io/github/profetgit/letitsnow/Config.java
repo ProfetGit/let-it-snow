@@ -25,6 +25,10 @@ public final class Config {
     /** Snow drawn around fences, plants and other thin blocks standing in it. */
     public boolean snowFill = true;
     public boolean icicles = true;
+    /** Snow sprays from running feet and bursts where something lands. */
+    public boolean snowKick = true;
+    /** Fires keep the snow around them melted. */
+    public boolean warmth = true;
     /** Snow collecting on the backs of cows, sheep and horses out in snowfall. */
     public boolean snowBacks = true;
     /** Thrown snowballs leave a splat of snow where they hit. */

@@ -21,6 +21,7 @@ public abstract class LevelRendererMixin {
     private void let_it_snow$submit(PoseStack ps, SubmitNodeCollector collector, LevelRenderState state, CallbackInfo ci) {
         RenderPass pass = new RenderPass(ps, collector, state);
         WindowGlass.submit(pass);
+        io.github.profetgit.letitsnow.snow.Warmth.submit(pass);
         Prints.submit(pass);
         SnowBacks.submit(pass);
         io.github.profetgit.letitsnow.snow.Splats.submit(pass);

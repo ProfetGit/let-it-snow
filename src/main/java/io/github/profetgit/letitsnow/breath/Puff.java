@@ -79,7 +79,7 @@ public final class Puff extends SingleQuadParticle {
     }
 
     /** {@code push}: velocity at the mouth; {@code rise}: blocks a tick it ends up climbing; {@code size}: half the quad. */
-    static Puff add(ClientLevel level, Vec3 at, Vec3 push, double rise, boolean windy, float size, float alpha, int life, boolean own) {
+    public static Puff add(ClientLevel level, Vec3 at, Vec3 push, double rise, boolean windy, float size, float alpha, int life, boolean own) {
         Minecraft mc = Minecraft.getInstance();
         if (layer == null || !layer.textureAtlasLocation().getPath().equals("breath4")) layer = layer();
         TextureAtlasSprite any = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES)

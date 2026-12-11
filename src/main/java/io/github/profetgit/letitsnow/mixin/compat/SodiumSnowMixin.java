@@ -37,6 +37,18 @@ public abstract class SodiumSnowMixin {
     @WrapOperation(method = "execute", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
         target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/BlockRenderer;renderModel(Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)V"))
     private void let_it_snow$snow(BlockRenderer renderer, BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, Operation<Void> original) {
+        if (let_it_snow$slice != null && io.github.profetgit.letitsnow.snow.Warmth.melted(pos, state)) {
+            BlockPos here = pos.immutable();
+            BlockState ground = io.github.profetgit.letitsnow.snow.Warmth.thawed(((BlockGetter) let_it_snow$slice).getBlockState(here.below()));
+            IrisCompat.terrain(renderer, ground, here.below());
+            original.call(renderer, io.github.profetgit.letitsnow.snow.Warmth.floor(ground, here.below(), Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(ground)), ground, here.below(), origin.below());
+            IrisCompat.terrain(renderer, state, here);
+            return;
+        }
+        if (let_it_snow$slice != null && io.github.profetgit.letitsnow.snow.Warmth.at(pos.above())) {
+            state = io.github.profetgit.letitsnow.snow.Warmth.thawed(state);
+            model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        }
         BlockState winter = null;
         if (let_it_snow$slice != null) winter = SnowCaps.layer((BlockGetter) let_it_snow$slice, pos, state);
         BlockStateModel cap = let_it_snow$slice == null ? null : SnowCaps.at((BlockGetter) let_it_snow$slice, pos, state);
@@ -45,6 +57,8 @@ public abstract class SodiumSnowMixin {
         if (let_it_snow$slice != null) drawn = SnowFill.lifted((BlockAndTintGetter) let_it_snow$slice, pos, state, drawn);
         original.call(renderer, drawn, shown, pos, origin);
         if (let_it_snow$slice == null) return;
+        BlockStateModel rim = io.github.profetgit.letitsnow.snow.Warmth.edge(pos, state, model);
+        if (rim != null) original.call(renderer, rim, state, pos, origin);
         if (winter != null) {
             // pos is the mesher's own object, which the call below moves
             BlockPos here = pos.immutable();
@@ -62,7 +76,7 @@ public abstract class SodiumSnowMixin {
             IrisCompat.terrain(renderer, state, pos);
         }
         BlockGetter slice = (BlockGetter) let_it_snow$slice;
-        BlockState snow = SnowFill.at(slice, pos, state);
+        BlockState snow = io.github.profetgit.letitsnow.snow.Warmth.at(pos) ? null : SnowFill.at(slice, pos, state);
         BlockStateModel sill = io.github.profetgit.letitsnow.snow.SillSnow.at(slice, pos, state);
         if (snow == null && cap == null && sill == null) return;
         // Iris tagged the renderer with the plant's id just before; without this the snow would wave with it

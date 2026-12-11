@@ -49,6 +49,8 @@ public final class LetItSnow {
         SnowBacks.tick(mc);
         io.github.profetgit.letitsnow.snow.Splats.tick(mc);
         Icicles.tick(mc);
+        io.github.profetgit.letitsnow.snow.Kick.tick(mc);
+        io.github.profetgit.letitsnow.snow.Warmth.tick(mc);
         Hush.tick(mc);
         Blizzard.tick(mc);
         io.github.profetgit.letitsnow.sky.Aurora.tick();
@@ -66,6 +68,8 @@ public final class LetItSnow {
         SnowBacks.clear();
         io.github.profetgit.letitsnow.snow.Splats.clear();
         Icicles.clear();
+        io.github.profetgit.letitsnow.snow.Kick.clear();
+        io.github.profetgit.letitsnow.snow.Warmth.clear();
         Blizzard.clear();
         io.github.profetgit.letitsnow.sky.Aurora.clear();
         io.github.profetgit.letitsnow.sky.NightSky.clear();

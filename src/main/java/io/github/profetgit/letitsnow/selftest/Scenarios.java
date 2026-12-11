@@ -69,6 +69,8 @@ final class Scenarios {
         if (only.contains("auroraland")) auroraLand(s);
         if (only.contains("iceflakes")) iceFlakes(s);
         if (only.contains("aurorastyles")) auroraStyles(s);
+        if (only.contains("warmth")) warmth(s);
+        if (only.contains("kick")) kick(s);
         // needs a 1920x1080 window: only when named
         if (only.contains("ui")) UiScenes.ui(s);
         return s;
@@ -189,6 +191,81 @@ final class Scenarios {
             .capture("snow_storm", 180).until("storm frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
             .check("blizzard in thunder", mc -> Blizzard.level() > 0.7f ? null : "level " + Blizzard.level())
             .server(srv -> cmd(srv, "weather clear"));
+    }
+
+    /** A campfire and a lit furnace on a snowy lawn: bare damp ground around them, snow further out. */
+    private static void warmth(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "gamerule doDaylightCycle false");
+            cmd(srv, "gamerule randomTickSpeed 0");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -10 " + (Y - 1) + " -10 10 " + (Y - 1) + " 10 minecraft:grass_block[snowy=true]");
+            cmd(srv, "fill -10 " + Y + " -10 10 " + (Y + 8) + " 10 minecraft:air");
+            cmd(srv, "fill -10 " + Y + " -10 10 " + Y + " 10 minecraft:snow[layers=1]");
+            cmd(srv, "setblock -3 " + Y + " 2 minecraft:campfire[lit=true]");
+            cmd(srv, "setblock 4 " + Y + " 3 minecraft:furnace[lit=true,facing=north]");
+            cmd(srv, "time set 6000");
+            cmd(srv, "tp @p 0.5 " + (Y + 4) + " -4.5 0 32");
+        }).waitTicks(5).run(mc -> mc.gui.hud.getChat().clearMessages(true))
+            .capture("warm_melt", 240).until("melting", 2000, mc -> !SelfTest.capturing())
+            .waitTicks(400)
+            .check("snow melted by the fires", mc -> io.github.profetgit.letitsnow.snow.Warmth.at(new BlockPos(-2, Y, 2)) ? null : "not melted")
+            .capture("warm_on", 1).until("warm", 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten());
+    }
+
+    /** A cow dropped into the snow, then a villager hurried across it. */
+    private static void kick(Script s) {
+        int[] before = {0, 0};
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fill -10 " + (Y - 1) + " -10 10 " + (Y - 1) + " 10 minecraft:snow_block");
+            cmd(srv, "fill -10 " + Y + " -10 10 " + (Y + 8) + " 10 minecraft:air");
+            cmd(srv, "time set 6000");
+            cmd(srv, "weather clear");
+            cmd(srv, "tp @p 0.5 " + (Y + 1.6) + " -3.5 0 22");
+            summon(srv, "minecraft:villager", -5, 0.5, -90, "");
+        }).waitTicks(60).run(mc -> {
+            mc.gui.hud.getChat().clearMessages(true);
+            before[0] = io.github.profetgit.letitsnow.snow.Kick.landed;
+            before[1] = io.github.profetgit.letitsnow.snow.Kick.sprayed;
+        })
+            .capture("kick", 200)
+            .server(srv -> cmd(srv, "summon minecraft:cow 0.5 " + (Y + 4) + " 1.5")).waitTicks(30)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-4.65) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-4.30) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-3.95) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-3.60) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-3.25) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-2.90) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-2.55) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-2.20) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-1.85) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-1.50) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-1.15) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-0.80) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-0.45) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (-0.10) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (0.25) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (0.60) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (0.95) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (1.30) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (1.65) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (2.00) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (2.35) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (2.70) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (3.05) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (3.40) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (3.75) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (4.10) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (4.45) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (4.80) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .server(srv -> cmd(srv, "tp @e[type=villager,limit=1] " + (5.15) + " " + Y + " 0.5 -90 0")).waitTicks(1)
+            .until("kick frames", 2000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .check("landing burst", mc -> io.github.profetgit.letitsnow.snow.Kick.landed > before[0] ? null : "none")
+            .check("running spray", mc -> io.github.profetgit.letitsnow.snow.Kick.sprayed > before[1] ? null : "none");
     }
 
     /** The five looks, one picture each. */

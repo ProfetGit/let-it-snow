@@ -33,6 +33,8 @@ public final class SnowSettings {
             bool("snowballSplats", "Snowball splats", "Thrown snowballs leave a splat of snow on walls, windows, animals and players that slowly slides off.", c -> c.snowballSplats, (c, v) -> c.snowballSplats = v).preview("snowballSplats"),
             bool("glassFrost", "Snowy windows", "In snowy places windows get a snow frame and snow on the sill.", c -> c.glassFrost, (c, v) -> c.glassFrost = v).preview("glassFrost"));
         m.group("Winter",
+            bool("snowKick", "Kicked-up snow", "Snow sprays behind anyone sprinting through it and puffs up where they land.", c -> c.snowKick, (c, v) -> c.snowKick = v),
+            bool("warmth", "Warm fires", "Lit campfires, furnaces and fires melt the thin snow around them, leaving damp ground; icicles nearby drip.", c -> c.warmth, (c, v) -> c.warmth = v),
             bool("snowfall", "Cozy snowfall", "Falling snow is single soft flakes that drift and sway, near and far, in place of the game's flat sheets.", c -> c.snowfall, (c, v) -> c.snowfall = v).preview("snowfall"),
             bool("blizzard", "Blizzards", "In a thunderstorm in snowy places the snow streaks sideways on the wind, loose snow skims the ground and the view whites out.", c -> c.blizzard, (c, v) -> c.blizzard = v));
         m.group("Sky",
