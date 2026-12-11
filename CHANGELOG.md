@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 — 2026-12-11
+
+First beta, for Minecraft 26.4 on Fabric, NeoForge and Forge (Quilt can load the Fabric file).
+
+- Snow settles on caps, drifts, sills and under thin blocks, and builds up at the game's own pace; new blocks start bare.
+- Icicles that grow and fall, frosted windows with snowy sills, snow on animals' backs, snowball splats.
+- Footprints in snow (not on grass), cold breath, kicked-up powder snow.
+- New snowfall, thunder blizzards, five aurora looks, night sky, a muffled snowy hush.
+- Warm fires and lava melt the snow around them.
+- Works with Sodium and with shader packs.

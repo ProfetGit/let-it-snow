@@ -4,6 +4,7 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import com.mojang.blaze3d.platform.Transparency;
 import io.github.profetgit.letitsnow.LetItSnow;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -153,6 +154,33 @@ public final class SnowCaps {
         return u.isAir() || !u.canOcclude() ? up : pos.immutable();
     }
 
+    /** A cap's two parts by height: {@code high} lies at the block's top, moved down one to be drawn in the cell above. */
+    public record Split(BlockStateModel high, BlockStateModel low) {}
+
+    private static final Map<BlockStateModel, Split> SPLIT = Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * Snow at the top of a block, lit from the cell above, is drawn in that cell, so its light and corner shading are read
+     * where the snow is, as for the game's own layer; snow lower down (a slab, a stair's step) is drawn in its own cell.
+     */
+    public static Split split(BlockStateModel cap) {
+        if (!(cap instanceof Model m)) return new Split(null, cap);
+        return SPLIT.computeIfAbsent(cap, k -> {
+            List<BakedQuad> high = new ArrayList<>(), low = new ArrayList<>();
+            for (BakedQuad q : m.quads())
+                if (Math.min(Math.min(q.position0().y(), q.position1().y()), Math.min(q.position2().y(), q.position3().y())) < 0.8f) low.add(q);
+                else high.add(new BakedQuad(down(q.position0()), down(q.position1()), down(q.position2()), down(q.position3()),
+                    q.packedUV0(), q.packedUV1(), q.packedUV2(), q.packedUV3(), q.direction(), q.materialInfo()));
+            // not the cap itself in the value: it is the weak key
+            return new Split(high.isEmpty() ? null : new Model(List.copyOf(high), m.particleMaterial(), m.materialFlags(), m.ao()),
+                low.isEmpty() ? null : new Model(List.copyOf(low), m.particleMaterial(), m.materialFlags(), m.ao()));
+        });
+    }
+
+    private static Vector3f down(Vector3fc v) {
+        return new Vector3f(v.x(), v.y() - 1, v.z());
+    }
+
     /** Texels of snow on a cap of this phase. */
     private static float rise(int phase) {
         return phase >= 3 ? 4 : 2;
@@ -269,11 +297,11 @@ public final class SnowCaps {
         return fence(s) || ledge(s) || strip(s) || s.getBlock() instanceof LeavesBlock;
     }
 
-    /** Small tops that stand out from a wall or lie open: open trapdoors, shelves, buttons and levers (not on a ceiling). */
+    /** Small tops that stand out from a wall or lie open: open trapdoors, shelves, wall signs, buttons and levers (not on a ceiling). */
     private static boolean strip(BlockState s) {
         Block b = s.getBlock();
         if (b instanceof TrapDoorBlock) return s.getValue(BlockStateProperties.OPEN);
-        if (b instanceof ShelfBlock) return true;
+        if (b instanceof ShelfBlock || b instanceof WallSignBlock || b instanceof WallHangingSignBlock) return true;
         if (b instanceof ButtonBlock || b instanceof LeverBlock) return s.getValue(BlockStateProperties.ATTACH_FACE) != AttachFace.CEILING;
         return false;
     }
@@ -516,7 +544,7 @@ public final class SnowCaps {
     }
 
     /** Re-mesh this block and, when it sits on a section's edge, the neighbour that joins its cap. */
-    private static void dirty(BlockPos pos) {
+    static void dirty(BlockPos pos) {
         var ex = Minecraft.getInstance().levelExtractor;
         int sx = pos.getX() >> 4, sy = pos.getY() >> 4, sz = pos.getZ() >> 4;
         ex.setSectionDirty(sx, sy, sz);
@@ -593,6 +621,8 @@ public final class SnowCaps {
         if (!s.hasProperty(BlockStateProperties.SNOWY)) return s;
         if (cap != null) return s.setValue(BlockStateProperties.SNOWY, true);
         Config c = Config.get();
+        // snow drawn round a plant or a post standing on it: its sides are snowy like under the game's own
+        if (SnowFill.at(level, pos.above(), level.getBlockState(pos.above())) != null) return s.setValue(BlockStateProperties.SNOWY, true);
         return c.enabled && s.getValue(BlockStateProperties.SNOWY) && !level.getBlockState(pos.above()).is(BlockTags.SNOW)
             ? s.setValue(BlockStateProperties.SNOWY, false) : s;
     }
@@ -671,7 +701,10 @@ public final class SnowCaps {
                 dirty(pos);
             }
         }
-        if (capped(now) && old.getBlock() != now.getBlock()) PILES.put(key, new Pile(0));
+        // anything newly placed starts bare, so the scan never hands it snow at once
+        if (old.getBlock() != now.getBlock() && !now.isAir() && !now.is(Blocks.SNOW) && (capped(now) || !soil(now) && flat(level, pos, now)))
+            PILES.put(key, new Pile(0));
+        SnowFill.changed(pos, old, now);
         // a block taken away uncovers the top below: snow builds there from nothing
         BlockPos down = pos.below();
         if (old.getBlock() != now.getBlock() && !old.isAir() && !old.is(Blocks.SNOW) && !soil(level.getBlockState(down))) {
@@ -736,6 +769,7 @@ public final class SnowCaps {
         if (walk == null) return;
         double need = Math.max(20, Tune.get(Tune.SNOW_PHASE));
         RandomSource r = level.getRandom();
+        if (clock % 20 == 0) SnowFill.grow(level, 2 * need);
         // a twentieth each tick: every pile once a second, never all in one tick
         for (int left = PILES.size() / 19 + 1; left > 0 && walk.hasNext(); left--) {
             Map.Entry<Long, Pile> e = walk.next();
@@ -755,20 +789,17 @@ public final class SnowCaps {
             }
             Pile p = e.getValue();
             boolean leaf = s.getBlock() instanceof LeavesBlock;
-            double feed = level.isRaining() && Cold.at(level, pos) ? feed(level, pos, s) : 0;
+            double feed = level.isRaining() && Cold.at(level, pos) ? feed(level, pos, s) * rate() : 0;
             boolean falling = feed > 0;
             int most = most(level, pos, s);
             // keep step with the game's own snow out in the open beside it
             int target = leaf ? -1 : target(level, pos, s);
             if (target >= 0) target = Math.min(target, most);
             int phase = p.phase;
-            if (target > phase && falling) {
-                // the game's snow beside it already lies: it catches up within some seconds, slower the further it drifts in
-                if (r.nextDouble() < Math.min(1, feed) / 15) phase = Math.max(2, phase + 1);
-            } else if (target >= 2 && target < phase && !falling) {
+            if (target >= 2 && target < phase && !falling) {
                 phase = target;
-            } else if (leaf || falling && phase < 2) {
-                // with no snow of the game's to follow, it builds by itself while it snows
+            } else if (leaf || falling && phase < Math.max(2, target)) {
+                // builds at the pace of the game's own snow while it snows
                 if (falling ? p.phase >= most : p.phase < 3) continue;
                 p.progress += 20 * (0.4 + 1.2 * r.nextDouble()) * (falling ? feed : 0.5);
                 if (p.progress < need) continue;
@@ -781,7 +812,13 @@ public final class SnowCaps {
         }
     }
 
+    /** Snow settles several times faster in a blizzard. */
+    static double rate() {
+        return 1 + 3 * io.github.profetgit.letitsnow.blizzard.Blizzard.level();
+    }
+
     public static void clear() {
+        SnowFill.clear();
         PILES.clear();
         SEEN.clear();
         walk = null;
@@ -819,7 +856,7 @@ public final class SnowCaps {
             List<BakedQuad> edge = new ArrayList<>();
             Box whole = new Box(0, 0, 16, 16, 16, ~open & 15, open);
             for (Direction d : Direction.Plane.HORIZONTAL)
-                if ((open & 1 << d.get2DDataValue()) != 0) hem(edge, side, whole, d, 2, 2);
+                if ((open & 1 << d.get2DDataValue()) != 0) hem(edge, side, whole, d, 2, 2, 2);
             return new Model(List.copyOf(edge), new Material.Baked(top, false), 0, true);
         }
         if (b instanceof LeavesBlock) {
@@ -859,8 +896,8 @@ public final class SnowCaps {
         // a block sits right on it: only the rim the snow can drift onto; something partly over it: none under that part
         if (cover != null) q = under(q, cover);
         for (Box b0 : q) bake(quads, phase, s.getBlock() instanceof LeavesBlock, top, side, b0);
-        // shaded in the corners like the game's own snow beside it; leaves and fences keep the flat look
-        return new Model(List.copyOf(quads), new Material.Baked(top, false), 0, ledge(s) || strip(s));
+        // smooth light, as on the game's own snow, so blocks side by side don't step in shade
+        return new Model(List.copyOf(quads), new Material.Baked(top, false), 0, !(s.getBlock() instanceof LeavesBlock));
     }
 
     private static float height(WallSide s) {
@@ -1090,7 +1127,10 @@ public final class SnowCaps {
             v1 = up + down;
         }
         Vector3f from = new Vector3f(b.x0, b.y - down, b.z0), to = new Vector3f(b.x1, b.y + up, b.z1);
-        if (phase != FRILL) face(q, top, leaf || phase == 1 ? Transparency.TRANSPARENT : Transparency.NONE, from, to, Direction.UP, new CuboidFace.UVs(in(b.x0), in(b.z0), in(b.x1), in(b.z1)));
+        int out = b.pr & ~b.skip;
+        Vector3f lid = new Vector3f(b.x0 - ((out & 1 << Direction.WEST.get2DDataValue()) != 0 ? PROUD : 0), from.y, b.z0 - ((out & 1 << Direction.NORTH.get2DDataValue()) != 0 ? PROUD : 0));
+        Vector3f lidTo = new Vector3f(b.x1 + ((out & 1 << Direction.EAST.get2DDataValue()) != 0 ? PROUD : 0), to.y, b.z1 + ((out & 1 << Direction.SOUTH.get2DDataValue()) != 0 ? PROUD : 0));
+        if (phase != FRILL) face(q, top, leaf || phase == 1 ? Transparency.TRANSPARENT : Transparency.NONE, lid, lidTo, Direction.UP, new CuboidFace.UVs(in(b.x0), in(b.z0), in(b.x1), in(b.z1)));
         for (Direction d : Direction.Plane.HORIZONTAL) {
             if ((b.skip & 1 << d.get2DDataValue()) != 0) continue;
             boolean x = d.getAxis() == Direction.Axis.Z;
@@ -1122,14 +1162,12 @@ public final class SnowCaps {
         boolean x = d.getAxis() == Direction.Axis.Z;
         float lo = x ? b.x0 : b.z0, hi = x ? b.x1 : b.z1;
         float at = d == Direction.NORTH ? b.z0 : d == Direction.SOUTH ? b.z1 : d == Direction.WEST ? b.x0 : b.x1;
-        // flush edge above the surface
-        face(q, side, Transparency.TRANSPARENT, box3(x, lo, hi, b.y, b.y + up, at, at, true), box3(x, lo, hi, b.y, b.y + up, at, at, false), d,
-            new CuboidFace.UVs(in(lo), 0, in(hi), up));
-        hem(q, side, b, d, up, down);
+        // edge and drip are one face: split in two, a distant view showed a line between them
+        hem(q, side, b, d, up, down, up);
     }
 
     /** The hanging part of {@link #proud} alone. */
-    private static void hem(List<BakedQuad> q, TextureAtlasSprite side, Box b, Direction d, float up, float down) {
+    private static void hem(List<BakedQuad> q, TextureAtlasSprite side, Box b, Direction d, float up, float down, float lap) {
         boolean x = d.getAxis() == Direction.Axis.Z;
         float lo = x ? b.x0 : b.z0, hi = x ? b.x1 : b.z1;
         // corners: run on to meet the hanging edge of the next proud side
@@ -1139,8 +1177,7 @@ public final class SnowCaps {
         boolean pos = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
         float at = d == Direction.NORTH ? b.z0 : d == Direction.SOUTH ? b.z1 : d == Direction.WEST ? b.x0 : b.x1;
         float out = at + (pos ? PROUD : -PROUD);
-        // hanging edge, off the face; it laps a hair up over the flush edge so no crack shows between them
-        float lap = 0.15f;
+        // hanging edge, off the face; under the game's own snow it laps up over its edge so no slit shows
         face(q, side, Transparency.TRANSPARENT, box3(x, plo, phi, b.y - down, b.y + lap, out, out, true), box3(x, plo, phi, b.y - down, b.y + lap, out, out, false), d,
             new CuboidFace.UVs(in(plo), up - lap, in(phi), up + down));
     }

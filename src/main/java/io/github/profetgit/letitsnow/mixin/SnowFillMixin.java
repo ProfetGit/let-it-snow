@@ -25,7 +25,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class SnowFillMixin {
     @Shadow @Final private BlockStateModelSet blockModelSet;
 
+    //? if neoforge {
+    /*@WrapOperation(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", require = 0, at = @At(value = "INVOKE",
+    *///?} else {
     @WrapOperation(method = "compile", require = 0, at = @At(value = "INVOKE",
+    //?}
         target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/client/renderer/block/BlockQuadOutput;FFFLnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;J)V"))
     private void let_it_snow$snow(ModelBlockRenderer renderer, BlockQuadOutput output, float x, float y, float z,
             BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model, long seed, Operation<Void> original) {
@@ -45,14 +49,24 @@ public abstract class SnowFillMixin {
         original.call(renderer, output, x, y, z, level, pos, shown, shown != state ? blockModelSet.get(shown) : SnowFill.lifted(level, pos, state, model), seed);
         BlockStateModel rim = io.github.profetgit.letitsnow.snow.Warmth.edge(pos, state, model);
         if (rim != null) original.call(renderer, output, x, y, z, level, pos, state, rim, seed);
-        if (winter != null) original.call(renderer, output, x, y + 1, z, level, pos.above(), winter, blockModelSet.get(winter), 0L);
+        if (winter != null) original.call(renderer, output, x, y + 1, z, level, pos.above(), winter,
+            io.github.profetgit.letitsnow.snow.SnowFill.shape(level, pos.above(), level.getBlockState(pos.above()), winter, blockModelSet.get(winter)), 0L);
         BlockStateModel ice = Icicles.at(pos);
         if (ice != null) original.call(renderer, output, x, y - 1, z, level, pos.below(), Blocks.SNOW.defaultBlockState(), ice, 0L);
         BlockState snow = SnowFill.at(level, pos, state);
-        if (snow != null && !io.github.profetgit.letitsnow.snow.Warmth.at(pos)) original.call(renderer, output, x, y, z, level, pos, snow, blockModelSet.get(snow), snow.getSeed(pos));
+        if (snow != null && !io.github.profetgit.letitsnow.snow.Warmth.at(pos)) original.call(renderer, output, x, y, z, level, pos, snow,
+            io.github.profetgit.letitsnow.snow.SnowFill.shape(level, pos, state, snow, blockModelSet.get(snow)), snow.getSeed(pos));
         BlockStateModel sill = io.github.profetgit.letitsnow.snow.SillSnow.at(level, pos, state);
         if (sill != null) original.call(renderer, output, x, y, z, level, pos, Blocks.SNOW.defaultBlockState(), sill, 0L);
         // lit from the open air above it (or its own cell under a block)
-        if (cap != null) original.call(renderer, output, x, y, z, level, SnowCaps.light(level, pos), Blocks.SNOW.defaultBlockState(), cap, 0L);
+        if (cap != null) {
+            BlockPos lit = SnowCaps.light(level, pos);
+            if (lit.getY() == pos.getY()) original.call(renderer, output, x, y, z, level, lit, Blocks.SNOW.defaultBlockState(), cap, 0L);
+            else {
+                SnowCaps.Split parts = SnowCaps.split(cap);
+                if (parts.high() != null) original.call(renderer, output, x, y + 1, z, level, lit, Blocks.SNOW.defaultBlockState(), parts.high(), 0L);
+                if (parts.low() != null) original.call(renderer, output, x, y, z, level, pos, Blocks.SNOW.defaultBlockState(), parts.low(), 0L);
+            }
+        }
     }
 }

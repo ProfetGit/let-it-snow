@@ -1,5 +1,6 @@
 package io.github.profetgit.letitsnow.platform.fabric;
 
+//? fabric {
 import io.github.profetgit.letitsnow.platform.Platform;
 import java.nio.file.Path;
 import java.util.List;
@@ -28,3 +29,4 @@ public final class FabricPlatform implements Platform {
             .map(m -> new ModInfo(m.getMetadata().getId(), m.getMetadata().getName())).toList();
     }
 }
+//?}

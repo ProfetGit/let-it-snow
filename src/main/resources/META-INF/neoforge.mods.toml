@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "let_it_snow"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+logoFile = "assets/let_it_snow/icon.png"
+logoBlur = false
+description = '''${description}'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "let_it_snow.mixins.json"
+
+[[dependencies.let_it_snow]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc},${mc_next})"
+ordering = "NONE"
+side = "CLIENT"

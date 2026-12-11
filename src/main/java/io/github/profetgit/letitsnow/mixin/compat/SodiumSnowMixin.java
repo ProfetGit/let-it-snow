@@ -63,7 +63,7 @@ public abstract class SodiumSnowMixin {
             // pos is the mesher's own object, which the call below moves
             BlockPos here = pos.immutable();
             IrisCompat.terrain(renderer, winter, here.above());
-            original.call(renderer, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(winter), winter, here.above(), origin.above());
+            original.call(renderer, SnowFill.shape((BlockGetter) let_it_snow$slice, here.above(), ((BlockGetter) let_it_snow$slice).getBlockState(here.above()), winter, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(winter)), winter, here.above(), origin.above());
             IrisCompat.terrain(renderer, state, here);
         }
         BlockStateModel ice = Icicles.at(pos);
@@ -82,9 +82,17 @@ public abstract class SodiumSnowMixin {
         // Iris tagged the renderer with the plant's id just before; without this the snow would wave with it
         BlockState as = Blocks.SNOW.defaultBlockState();
         IrisCompat.terrain(renderer, as, pos);
-        if (snow != null) original.call(renderer, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(snow), snow, pos, origin);
+        if (snow != null) original.call(renderer, SnowFill.shape(slice, pos, state, snow, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(snow)), snow, pos, origin);
         // lit from the open air above it
-        if (cap != null) original.call(renderer, cap, as, SnowCaps.light(slice, pos), origin);
+        if (cap != null) {
+            BlockPos lit = SnowCaps.light(slice, pos);
+            if (lit.getY() == pos.getY()) original.call(renderer, cap, as, lit, origin);
+            else {
+                SnowCaps.Split parts = SnowCaps.split(cap);
+                if (parts.high() != null) original.call(renderer, parts.high(), as, lit, origin.above());
+                if (parts.low() != null) original.call(renderer, parts.low(), as, pos, origin);
+            }
+        }
         if (sill != null) original.call(renderer, sill, as, pos, origin);
         IrisCompat.terrain(renderer, state, pos);
     }

@@ -6,13 +6,15 @@
     "let_it_snow.selftest.mode": "{mode}",
     "let_it_snow.selftest.scene": "{scene}",
     "let_it_snow.selftest.pvdense": "{pvdense}",
-    "let_it_snow.selftest.cam": "{cam}"
+    "let_it_snow.selftest.cam": "{cam}",
+    "let_it_snow.selftest.shots": "{shots}"
   },
   "defaults": {
     "mode": "full",
     "scene": "all",
     "pvdense": "false",
-    "cam": ""
+    "cam": "",
+    "shots": ""
   },
   "fabric_api": true,
   "warm": true,
@@ -39,7 +41,9 @@
     },
     "full": {
       "unit": [
-        ":26.4-fabric:test"
+        ":26.4-fabric:test",
+        ":26.4-neoforge:test",
+        ":26.4-forge:test"
       ],
       "jobs": [
         {
@@ -53,12 +57,24 @@
               "hush"
             ]
           }
+        },
+        {
+          "mc": "26.4",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
         }
       ]
     },
     "release": {
       "unit": [
-        ":26.4-fabric:test"
+        ":26.4-fabric:test",
+        ":26.4-neoforge:test",
+        ":26.4-forge:test"
       ],
       "jobs": [
         {
@@ -80,11 +96,30 @@
               "kick"
             ]
           }
+        },
+        {
+          "mc": "26.4",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
         }
       ]
     }
   },
   "addons": {
+    "shaders": {
+      "profile": {
+        "26.4": "Fabric 26.3"
+      },
+      "shaders": true,
+      "jars": [
+        "dev/extern/iris-*.jar"
+      ]
+    },
     "fa": {
       "profile": {
         "26.3": "Fabric 26.3"

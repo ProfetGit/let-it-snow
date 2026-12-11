@@ -108,7 +108,7 @@ public final class SillSnow {
             if (!high) SnowCaps.face(quads, hem, Transparency.TRANSPARENT, from, to, alongX ? Direction.EAST : Direction.SOUTH,
                 new CuboidFace.UVs(0, 0, Math.min(16, far - near), up + down));
         }
-        return new SnowCaps.Model(List.copyOf(quads), new Material.Baked(top, false), 0);
+        return new SnowCaps.Model(List.copyOf(quads), new Material.Baked(top, false), 0, true);
     }
 
     private static float clamp(float v) {

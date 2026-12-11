@@ -15,6 +15,7 @@
     "SkyRendererMixin",
     "SnowballHitMixin",
     "SnowFillMixin",
+    "SnowFillForgeMixin",
     "SnowReadyMixin",
     "WeatherMixin",
     "compat.SodiumSnowMixin",

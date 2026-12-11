@@ -16,6 +16,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * Snow around thin blocks: a fence, flower or tuft of grass standing in snow gets snow drawn into its own space, as deep
@@ -54,10 +57,90 @@ public final class SnowFill {
 
     private SnowFill() {}
 
+    /** Newly placed thin blocks: no snow round them until enough has fallen. The value is how much has. */
+    private static final java.util.Map<Long, Double> BARE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static void changed(BlockPos pos, BlockState old, BlockState now) {
+        if (old.getBlock() == now.getBlock()) return;
+        // put into the game's own snow, that snow stays round it
+        if (cap(now) > 0 && !old.is(Blocks.SNOW)) BARE.put(pos.asLong(), 0.0);
+        else BARE.remove(pos.asLong());
+    }
+
+    /**
+     * The model to draw the fill with, where the whole layer would not do: round a glass pane only on the side the snow is,
+     * never behind it indoors; round a thing that stands on the cell's edge only its top, so no faces lie in one plane and flicker.
+     */
+    public static BlockStateModel shape(BlockGetter level, BlockPos pos, BlockState state, BlockState snow, BlockStateModel whole) {
+        Block b = state.getBlock();
+        float h = snow.getValue(SnowLayerBlock.LAYERS) * 2;
+        List<BakedQuad> q = new ArrayList<>();
+        if (b instanceof IronBarsBlock && b != Blocks.IRON_BARS) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos n = pos.relative(d);
+                if (state.getValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(d)) || !level.getBlockState(n).is(Blocks.SNOW)) continue;
+                boolean positive = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+                float from = positive ? 9 : 0, to = positive ? 16 : 7;
+                if (d.getAxis() == Direction.Axis.X) slab(q, from, 0, to, 16, h, true);
+                else slab(q, 0, from, 16, to, h, true);
+            }
+        } else if (b instanceof TrapDoorBlock && state.getValue(BlockStateProperties.OPEN)) {
+            // the standing plate's back and ends lie in the cell's own faces: no snow face there, or the two flicker
+            Direction plate = state.getValue(TrapDoorBlock.FACING).getOpposite();
+            slab(q, 0, 0, 16, 16, h, false);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (d == plate) continue;
+                float x0 = 0, z0 = 0, x1 = 16, z1 = 16;
+                if (d != plate.getOpposite()) {
+                    if (plate == Direction.NORTH) z0 = 3;
+                    else if (plate == Direction.SOUTH) z1 = 13;
+                    else if (plate == Direction.WEST) x0 = 3;
+                    else x1 = 13;
+                }
+                side(q, x0, z0, x1, z1, h, d);
+            }
+        } else return whole;
+        return new SnowCaps.Model(List.copyOf(q), new net.minecraft.client.resources.model.sprite.Material.Baked(SnowCaps.snow(), false), 0, true);
+    }
+
+    private static void slab(List<BakedQuad> q, float x0, float z0, float x1, float z1, float h, boolean sides) {
+        Vector3f from = new Vector3f(x0, 0, z0), to = new Vector3f(x1, h, z1);
+        var top = SnowCaps.snow();
+        var solid = com.mojang.blaze3d.platform.Transparency.NONE;
+        SnowCaps.face(q, top, solid, from, to, Direction.UP, new net.minecraft.client.resources.model.cuboid.CuboidFace.UVs(x0, z0, x1, z1));
+        if (sides) for (Direction d : Direction.Plane.HORIZONTAL) side(q, x0, z0, x1, z1, h, d);
+    }
+
+    private static void side(List<BakedQuad> q, float x0, float z0, float x1, float z1, float h, Direction d) {
+        boolean alongX = d.getAxis() == Direction.Axis.Z;
+        SnowCaps.face(q, SnowCaps.snow(), com.mojang.blaze3d.platform.Transparency.NONE, new Vector3f(x0, 0, z0), new Vector3f(x1, h, z1), d,
+            new net.minecraft.client.resources.model.cuboid.CuboidFace.UVs(alongX ? x0 : z0, 16 - h, alongX ? x1 : z1, 16));
+    }
+
+    /** Once a second. */
+    static void grow(net.minecraft.client.multiplayer.ClientLevel level, double need) {
+        if (!level.isRaining()) return;
+        for (var e : BARE.entrySet()) {
+            BlockPos pos = BlockPos.of(e.getKey());
+            if (!Cold.at(level, pos)) continue;
+            double fallen = e.getValue() + 20 * (0.4 + 1.2 * level.getRandom().nextDouble()) * SnowCaps.rate();
+            if (fallen < need) e.setValue(fallen);
+            else {
+                BARE.remove(e.getKey());
+                SnowCaps.dirty(pos);
+                SnowCaps.dirty(pos.below());
+            }
+        }
+    }
+
+    static void clear() {
+        BARE.clear();
+    }
+
     /** The snow to draw along with this block, or null. */
     public static BlockState at(BlockGetter level, BlockPos pos, BlockState state) {
-        int cap = cap(state.getBlock());
-        if (cap == 0 || !state.getFluidState().isEmpty()) return null;
+        int cap = cap(state);
+        if (cap == 0 || !state.getFluidState().isEmpty() || BARE.containsKey(pos.asLong())) return null;
         Config c = Config.get();
         if (!c.enabled || !c.snowFill) return null;
         BlockPos below = pos.below();
@@ -83,10 +166,16 @@ public final class SnowFill {
     }
 
     /** Deepest fill for a block; 0: never filled. Small plants keep their heads out. */
-    private static int cap(Block b) {
+    private static int cap(BlockState s) {
+        Block b = s.getBlock();
+        // things hung on a wall or up in their cell leave its floor free: the snow lies under them
+        if (b instanceof ButtonBlock || b instanceof LeverBlock) return s.getValue(BlockStateProperties.ATTACH_FACE) == AttachFace.FLOOR ? 0 : 3;
+        if (b instanceof TrapDoorBlock) return s.getValue(BlockStateProperties.OPEN) || s.getValue(BlockStateProperties.HALF) == Half.TOP ? 3 : 0;
+        if (b instanceof WallSignBlock || b instanceof WallHangingSignBlock || b instanceof WallTorchBlock || b instanceof RedstoneWallTorchBlock
+            || b instanceof LadderBlock) return 3;
         if (b instanceof LilyPadBlock) return 0;
         if (b instanceof VegetationBlock) return 3;
-        if (b instanceof TorchBlock) return b instanceof WallTorchBlock || b instanceof RedstoneWallTorchBlock ? 0 : 3;
+        if (b instanceof TorchBlock) return 3;
         if (b instanceof FenceBlock || b instanceof FenceGateBlock || b instanceof WallBlock || b instanceof IronBarsBlock
             || b instanceof StandingSignBlock || b instanceof LanternBlock || b instanceof SugarCaneBlock) return 7;
         return 0;

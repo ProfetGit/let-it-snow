@@ -37,6 +37,14 @@ final class TestCompat {
 *///?}
     }
 
+    /** Normal terrain with structures, for page footage. */
+    static void createNaturalWorld(Minecraft mc, String name) {
+        mc.createWorldOpenFlows().createFreshLevel(name,
+            new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
+            new WorldOptions(42L, true, false),
+            WorldPresets::createNormalWorldDimensions, mc.gui.screen());
+    }
+
     /** Warm client: closes the current world and returns towards the title screen. */
     static void leaveWorld(Minecraft mc) {
         var msg = net.minecraft.network.chat.Component.literal("self-test rerun");

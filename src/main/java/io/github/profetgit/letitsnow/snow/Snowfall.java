@@ -60,7 +60,7 @@ public final class Snowfall {
 
     private static double lastTime, fallen, windX, windZ;
     private static final Long2ObjectOpenHashMap<Column> COLUMNS = new Long2ObjectOpenHashMap<>();
-    private static RenderType type;
+    private static RenderType type, behind;
     /** Flakes drawn last frame, for the test scenes. */
     public static int drawn;
 
@@ -167,11 +167,32 @@ public final class Snowfall {
         if (flakes.isEmpty()) return;
         if (type == null) type = RenderTypes.entityTranslucent(TEXTURE);
         Quaternionf facing = new Quaternionf(pass.camera.orientation);
-        // after the ice and water: drawn before them, a flake cut them out behind itself
-        io.github.profetgit.letitsnow.fx.Texels.afterWater(pass, type, (pose, out) -> {
+        // Twice, each half as strong. Before the see-through blocks, writing no depth, so a flake behind stained glass is
+        // seen through it; that pass has no lightmap, so it is dimmed by hand. After them, for the flakes in front.
+        if (behind == null) behind = RenderTypes.entityShadow(TEXTURE);
+        float day = 1 - Math.clamp(level.getSkyDarken() / 11f, 0, 1);
+        // a shader pack shades both passes like solid things, dark on its bright sky: there, one self-lit pass
+        if (io.github.profetgit.letitsnow.pop.ShaderPack.active()) {
+            io.github.profetgit.letitsnow.fx.Texels.afterWater(pass, RenderTypes.entityTranslucentEmissive(TEXTURE), draw(flakes, facing, motion, day, false));
+            return;
+        }
+        pass.collector.submitCustomGeometry(pass.ps, behind, draw(flakes, facing, motion, day, true));
+        io.github.profetgit.letitsnow.fx.Texels.afterWater(pass, type, draw(flakes, facing, motion, -1, true));
+    }
+
+    /** @param day daylight 0..1 to dim by, or -1 where the lightmap does it. */
+    private static net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer draw(java.util.List<Flake> flakes,
+            Quaternionf facing, Vector3f motion, float day, boolean half) {
+        return (pose, out) -> {
             Quaternionf q = new Quaternionf();
             Vector3f c = new Vector3f(), side = new Vector3f(), along = new Vector3f();
             for (Flake f : flakes) {
+                int alpha = ARGB.alpha(f.color);
+                int color = ARGB.color(half ? (int) (255 * (1 - Math.sqrt(1 - alpha / 255.0))) : alpha, f.color);
+                if (day >= 0) {
+                    float lit = 0.25f + 0.75f * Math.max(LightCoordsUtil.block(f.light) / 15f, LightCoordsUtil.sky(f.light) / 15f * day);
+                    color = ARGB.color(ARGB.alpha(color), (int) (ARGB.red(color) * lit), (int) (ARGB.green(color) * lit), (int) (ARGB.blue(color) * lit));
+                }
                 q.set(facing).rotateZ(f.roll);
                 float u0 = f.shape / (float) SHAPES, u1 = (f.shape + 1) / (float) SHAPES;
                 for (int v = 0; v < 4; v++) {
@@ -187,11 +208,11 @@ public final class Snowfall {
                         }
                     }
                     c.add(f.x, f.y, f.z);
-                    out.addVertex(pose, c.x, c.y, c.z).setColor(f.color).setUv(v < 2 ? u1 : u0, v == 1 || v == 2 ? 0 : 1)
+                    out.addVertex(pose, c.x, c.y, c.z).setColor(color).setUv(v < 2 ? u1 : u0, v == 1 || v == 2 ? 0 : 1)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(f.light).setNormal(pose, 0, 1, 0);
                 }
             }
-        });
+        };
     }
 
     /** Snow catches what little light there is: a shade brighter than the air around it, like vanilla's. */

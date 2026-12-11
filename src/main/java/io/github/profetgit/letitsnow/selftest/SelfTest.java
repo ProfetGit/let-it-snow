@@ -1,7 +1,7 @@
 package io.github.profetgit.letitsnow.selftest;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import io.github.profetgit.letitsnow.client.LetItSnowClient;
+import io.github.profetgit.letitsnow.LetItSnow;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,7 +50,7 @@ public final class SelfTest {
             return;
         }
         if (++ticks % 400 == 0) {
-            LetItSnowClient.LOG.info("[selftest] step {}/{} screen={}", index, steps == null ? 0 : steps.size(),
+            LetItSnow.LOG.info("[selftest] step {}/{} screen={}", index, steps == null ? 0 : steps.size(),
                 mc.gui.screen() == null ? null : mc.gui.screen().getClass().getSimpleName());
         }
         if (steps == null) {
@@ -72,7 +72,7 @@ public final class SelfTest {
         try {
             while (index < steps.size() && steps.get(index).tick(mc)) index++;
         } catch (Throwable t) {
-            LetItSnowClient.LOG.error("[selftest] step {} failed", index, t);
+            LetItSnow.LOG.error("[selftest] step {} failed", index, t);
             record("step " + index, false, t.toString());
             index = steps.size();
         }
@@ -103,7 +103,7 @@ public final class SelfTest {
                 Files.createDirectories(file.getParent());
                 img.writeToFile(file);
             } catch (IOException e) {
-                LetItSnowClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
+                LetItSnow.LOG.warn("[selftest] frame write failed: {}", e.toString());
             } finally {
                 PENDING.decrementAndGet();
             }
@@ -150,7 +150,7 @@ public final class SelfTest {
     public static void record(String name, boolean pass, String detail) {
         RESULTS.add(String.format("{\"name\":\"%s\",\"pass\":%s,\"detail\":\"%s\"}",
             name, pass, detail.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")));
-        LetItSnowClient.LOG.info("[selftest] {} {} {}", pass ? "PASS" : "FAIL", name, detail);
+        LetItSnow.LOG.info("[selftest] {} {} {}", pass ? "PASS" : "FAIL", name, detail);
     }
 
     private static void finish(Minecraft mc) {
@@ -166,7 +166,7 @@ public final class SelfTest {
             Files.createDirectories(Path.of(out));
             Files.writeString(Path.of(out, "results.json"), json);
         } catch (IOException e) {
-            LetItSnowClient.LOG.error("[selftest] could not write results", e);
+            LetItSnow.LOG.error("[selftest] could not write results", e);
         }
         if (WARM) ModTestHook.done();
         else mc.stop();
@@ -177,7 +177,7 @@ public final class SelfTest {
         Map<String, String> request = ModTestHook.nextRequest();
         if (request == null) {
             if (ModTestHook.idleExpired()) {
-                LetItSnowClient.LOG.info("[selftest] warm client idle for too long, quitting");
+                LetItSnow.LOG.info("[selftest] warm client idle for too long, quitting");
                 mc.stop();
             }
             return;
@@ -200,7 +200,7 @@ public final class SelfTest {
         captureLeft = captureFrame = 0;
         leaving = false;
         finished = false;
-        LetItSnowClient.LOG.info("[selftest] warm request {} out={}", request.get("id"), out);
+        LetItSnow.LOG.info("[selftest] warm request {} out={}", request.get("id"), out);
     }
 
     /** Warm client: false while the world of the last run is still closing (the next run starts from the title screen). */

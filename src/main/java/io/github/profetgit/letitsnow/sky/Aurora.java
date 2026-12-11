@@ -81,7 +81,8 @@ public final class Aurora {
             BlockPos at = mc.player != null ? mc.player.blockPosition() : BlockPos.ZERO;
             boolean cold = level.getBiome(at).value().getBaseTemperature() <= Tune.get(Tune.AURORA_TEMP);
             float dark = day > 13800 && day < 22200 ? 1 : 0;
-            want = tonight && cold ? dark * (1 - level.getRainLevel(1)) : 0;
+            // plain snowfall leaves some of it showing; a storm hides it
+            want = tonight && cold ? dark * (1 - 0.55f * level.getRainLevel(1)) * (1 - level.getThunderLevel(1)) : 0;
         }
         // about a minute to fade fully in or out
         if (force >= 0) {

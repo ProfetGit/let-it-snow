@@ -161,7 +161,7 @@ public final class Prints {
 
     private static boolean soft(BlockState s) {
         return s.is(Blocks.SNOW) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.SAND) || s.is(Blocks.RED_SAND) || s.is(Blocks.SUSPICIOUS_SAND)
-            || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.MUD) || s.is(Blocks.SOUL_SAND) || s.is(Blocks.SOUL_SOIL);
+            || s.is(Blocks.MUD) || s.is(Blocks.SOUL_SAND) || s.is(Blocks.SOUL_SOIL);
     }
 
     /** How bright the air over a print is, 0.08 to 1, the way the game's light curve gives it (day 1, moonlit snow about a third). */

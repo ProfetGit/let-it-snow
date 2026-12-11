@@ -54,7 +54,7 @@ public final class WindowGlass {
         Direction dir;
         float a0, a1, plane, heat;
         boolean open, twin, snowy;
-        /** The game's own snow layer stands against the glass: no painted snow on top of it. */
+        /** The game's own snow layer stands against the glass. */
         boolean buried;
         int tint = 0xFFFFFF;
         /** A pane standing on a block: snow gathers on that block's top, outside the pane. */
@@ -409,7 +409,7 @@ public final class WindowGlass {
                 if (dist > 40) continue;
                 if (f.twin && (cam.x - f.x - 0.5) * f.dir.getStepX() + (cam.z - f.z - 0.5) * f.dir.getStepZ() < 0) continue;
                 boolean roomSide = (cam.x - f.x - 0.5) * f.dir.getStepX() + (cam.z - f.z - 0.5) * f.dir.getStepZ() < 0;
-                if (f.level <= 0.01f || f.buried) continue;
+                if (f.level <= 0.01f) continue;
                 float fade = (float) Math.clamp((40 - dist) / 8, 0, 1);
                 RenderType type = texture((f.u() & 1) | (f.y & 1) << 1, f.mask & 15);
                 faces.computeIfAbsent(type, t -> new ArrayList<>()).add(f);
@@ -454,12 +454,14 @@ public final class WindowGlass {
         // windows the fixed order showed the back, and the frost turned grey)
         double side = z ? cz - (f.z + plane) : cx - (f.x + plane);
         boolean front = z ? side < 0 : side > 0;
+        // the game's own snow layer stands against the glass: the painted sill sits on top of it, not behind it
+        float rise = f.buried ? 2 / 16f : 0;
         for (int pass = 0; pass < (twoSided ? 8 : 4); pass++) {
             int v = pass < 4 ? (front ? pass : 3 - pass) : 7 - pass;
             boolean far = v >= 2, top = v == 1 || v == 2;
             float a = far ? f.a1 : f.a0;
-            buffer.addVertex(pose, (float) (f.x + (z ? a : plane) - cx), (float) (f.y + (top ? 1 : 0) - cy), (float) (f.z + (z ? plane : a) - cz))
-                .setColor(argb).setUv(far ? u1 : u0, top ? 0 : 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(f.light).setNormal(pose, 0, 1, 0);
+            buffer.addVertex(pose, (float) (f.x + (z ? a : plane) - cx), (float) (f.y + (top ? 1 : rise) - cy), (float) (f.z + (z ? plane : a) - cz))
+                .setColor(argb).setUv(far ? u1 : u0, top ? rise : 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(f.light).setNormal(pose, 0, 1, 0);
         }
     }
 }

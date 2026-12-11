@@ -10,7 +10,6 @@ import io.github.profetgit.letitsnow.snow.SnowBacks;
 import io.github.profetgit.letitsnow.snow.Splats;
 import io.github.profetgit.letitsnow.snow.SnowCaps;
 import io.github.profetgit.letitsnow.sound.Hush;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +25,8 @@ final class Scenarios {
 
     static Script build() {
         Script s = new Script();
+        String shots = System.getProperty("let_it_snow.selftest.shots", "");
+        if (!shots.isEmpty()) return PageShots.build(s, shots);
         s.run(mc -> {
             if (mc.level == null) TestCompat.createWorld(mc, "let_it_snowtest-" + System.currentTimeMillis());
         })
@@ -355,7 +356,7 @@ final class Scenarios {
     }
 
     private static void smoke(Script s) {
-        s.check("mod loaded", mc -> FabricLoader.getInstance().isModLoaded("let_it_snow") ? null : "let_it_snow not loaded")
+        s.check("mod loaded", mc -> io.github.profetgit.letitsnow.LetItSnow.platform().isModLoaded("let_it_snow") ? null : "let_it_snow not loaded")
             .check("player alive", mc -> mc.player.isAlive() ? null : "player not alive")
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())
