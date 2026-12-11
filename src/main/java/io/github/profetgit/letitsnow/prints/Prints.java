@@ -32,23 +32,40 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Footprints on snow, sand and soft ground. Client memory only; they wear away and leave with the block. */
 public final class Prints {
-    /** Rows run from toe to heel; '#' is pressed deep, '+' lightly: the two opacity steps. */
+    /** Rows run from toe to heel; '#' is pressed deep, '+' lightly: the two opacity steps.
+     *  Each foot is drawn twice, facing north and facing north-east; the other six headings are quarter turns,
+     *  so the pixels never break up when an animal walks at an angle. */
     public enum Shape {
-        BOOT("###", "###", "+#+", "...", "###"),
-        HOOF("+.+", "#.#", "#.#"),
-        SHOE("+##+", "#..#", "#..#"),
-        PAW("+#.#+", ".....", ".###.", ".###."),
-        CLAW("#.#.#", ".+#+.", "..#.."),
-        SMALL_HOOF("#.#", "#.#"),
-        SMALL_SHOE("+#+", "#.#"),
-        SMALL_PAW("#.#", "...", "+#+"),
-        SMALL_CLAW("#.#", ".#."),
-        DOT("#", "+");
+        BOOT(new String[] {"###", "###", "+#+", "...", "###"},
+            new String[] {"..##.", "..###", "..##.", "#....", "##..."}),
+        HOOF(new String[] {"+.+", "#.#", "#.#"},
+            new String[] {".+..", "#...", "...+", "..#."}),
+        SHOE(new String[] {"+##+", "#..#", "#..#"},
+            new String[] {".+##", "#..#", "#..+", "..#."}),
+        PAW(new String[] {".#.#.", "#...#", ".+#+.", "+###+"},
+            new String[] {".#.#.", "....#", ".##..", "###.#", ".#..."}),
+        CAT_PAW(new String[] {".#.#.", "#...#", ".###."},
+            new String[] {".#.#.", "....#", ".##..", "..#.#", "....."}),
+        BIG_PAW(new String[] {"..#.#..", ".#...#.", "..+++..", ".#####.", ".+###+."},
+            new String[] {"..#.#..", ".......", "...#..#", ".####..", ".###..#", ".###...", "......."}),
+        CLAW(new String[] {"#.#.#", ".+#+.", "..#.."},
+            new String[] {"..#.#", "..##.", "..###", ".+...", "....."}),
+        SMALL_HOOF(new String[] {"#.#", "#.#"},
+            new String[] {".#.", "#.#", ".#."}),
+        SMALL_SHOE(new String[] {"+#+", "#.#"},
+            new String[] {".##", "#.#", ".+."}),
+        SMALL_PAW(new String[] {"#.#", "...", "+#+"},
+            new String[] {".#.", "+.#", "#+."}),
+        SMALL_CLAW(new String[] {"#.#", ".#."},
+            new String[] {".#.", ".+#", "..."}),
+        DOT(new String[] {"#", "+"},
+            new String[] {".#", "+."});
 
-        final String[] rows;
+        final String[] straight, diagonal;
 
-        Shape(String... rows) {
-            this.rows = rows;
+        Shape(String[] straight, String[] diagonal) {
+            this.straight = straight;
+            this.diagonal = diagonal;
         }
     }
 
@@ -68,8 +85,9 @@ public final class Prints {
         feet(Shape.HOOF, 0.5, 0.25, "cow", "mooshroom", "pig", "sheep", "goat", "llama", "trader_llama", "hoglin", "zoglin");
         feet(Shape.HOOF, 0.75, 0.4, "camel", "sniffer");
         feet(Shape.SHOE, 0.7, 0.3, "horse", "donkey", "mule", "zombie_horse", "skeleton_horse");
-        feet(Shape.PAW, 0.45, 0.16, "wolf", "fox", "cat", "ocelot");
-        feet(Shape.PAW, 0.7, 0.38, "polar_bear", "panda");
+        feet(Shape.PAW, 0.45, 0.16, "wolf", "fox");
+        feet(Shape.CAT_PAW, 0.45, 0.14, "cat", "ocelot");
+        feet(Shape.BIG_PAW, 0.7, 0.38, "polar_bear", "panda");
         feet(Shape.CLAW, 0.3, 0.1, "chicken");
         feet(Shape.HOOF, 0.75, 0.4, "camel_husk");
         feet(Shape.HOOF, 0.8, 0.5, "ravager");
@@ -88,7 +106,8 @@ public final class Prints {
         return switch (shape) {
             case HOOF -> Shape.SMALL_HOOF;
             case SHOE -> Shape.SMALL_SHOE;
-            case PAW -> Shape.SMALL_PAW;
+            case PAW, CAT_PAW -> Shape.SMALL_PAW;
+            case BIG_PAW -> Shape.PAW;
             case CLAW, SMALL_PAW -> Shape.SMALL_CLAW;
             case BOOT -> Shape.SMALL_SHOE;
             case SMALL_CLAW -> Shape.DOT;
@@ -272,16 +291,23 @@ public final class Prints {
 
     /** A print with its middle at x/z, toe towards fx/fz. Rasterised on the world's texel grid, split per block. */
     public static boolean add(ClientLevel level, double x, double y, double z, double fx, double fz, Shape shape, float strength) {
-        int w = shape.rows[0].length(), h = shape.rows.length;
+        int octant = Math.floorMod((int) Math.round((Math.toDegrees(Math.atan2(fx, -fz))) / 45), 8);
+        String[] rows = (octant & 1) == 0 ? shape.straight : shape.diagonal;
+        int w = rows[0].length(), h = rows.length;
         double cx = Math.round(x * 16), cz = Math.round(z * 16);
         Print print = new Print();
         Map<BlockPos, Part> parts = new HashMap<>();
-        int reach = Math.max(w, h);
-        for (int ix = (int) cx - reach; ix <= cx + reach; ix++)
-            for (int iz = (int) cz - reach; iz <= cz + reach; iz++) {
-                double dx = ix + 0.5 - cx - 0.01, dz = iz + 0.5 - cz - 0.01;
-                int col = (int) Math.floor(-dx * fz + dz * fx + w / 2.0), row = (int) Math.floor(h / 2.0 - (dx * fx + dz * fz));
-                if (col < 0 || col >= w || row < 0 || row >= h || shape.rows[row].charAt(col) == '.') continue;
+        for (int row = 0; row < h; row++)
+            for (int col = 0; col < w; col++) {
+                char mark = rows[row].charAt(col);
+                if (mark == '.') continue;
+                double dx = col + 0.5 - w / 2.0, dz = row + 0.5 - h / 2.0;
+                for (int turn = octant / 2; turn > 0; turn--) {
+                    double old = dx;
+                    dx = -dz;
+                    dz = old;
+                }
+                int ix = (int) Math.floor(cx + dx), iz = (int) Math.floor(cz + dz);
                 BlockPos p = ground(level, (ix + 0.5) / 16, y, (iz + 0.5) / 16);
                 if (p == null) continue;
                 Part part = parts.get(p);
@@ -295,7 +321,7 @@ public final class Prints {
                     parts.put(p, part);
                     print.parts.add(part);
                 }
-                part.cells.add(new int[] {ix, iz, shape.rows[row].charAt(col) == '#' ? 1 : 0});
+                part.cells.add(new int[] {ix, iz, mark == '#' ? 1 : 0});
             }
         if (print.parts.isEmpty()) return false;
         print.strength = strength;
