@@ -1,7 +1,5 @@
 ![Let it snow!](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/banner.webp)
 
-![Fabric. Minecraft 26.4.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/tags.webp)
-
 ![Winter all around: new snowfall, and snow settles on animals.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/hero.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/desc/title-features.webp)
@@ -14,15 +12,13 @@
 
 ![Icicles. Snow around fences and plants. Snowy windows.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/also.webp)
 
-![Footprints. Kicked-up snow. Snowball splats.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/walk.webp)
-
 ![Cold breath that fogs glass. Snowy hush. A deeper night sky.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/feel.webp)
 
 ![Settings](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/desc/title-settings.webp)
 
 ![The settings screen: switch anything off, with live previews.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/settings.webp)
 
-**Install:** put the jar and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) in the **mods** folder.
+**Install:** put the jar in the **mods** folder. On Fabric you also need [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Fabric, NeoForge and Forge, Minecraft 26.4 (beta).
 
 Client side only. Minecraft 1.21.1 and 1.20.1 come in a later update.
 
