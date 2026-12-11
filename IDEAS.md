@@ -6,6 +6,6 @@
 - [x] Snowball splats
       A thrown snowball leaves a white splat on walls, windows, animals and friends that slowly slides off.
       In the plain game it just bursts and vanishes. Size: medium (a few days).
-- [ ] Wind drifts
+- [x] Wind drifts (DROPPED 2026-12-10, not built: you did not like it)
       Sloping banks of snow pile against house walls, fences and tree trunks.
       You see yourself wade through them; looks only, they don't slow you. Size: big (a week or more).

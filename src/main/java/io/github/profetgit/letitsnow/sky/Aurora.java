@@ -26,6 +26,33 @@ public final class Aurora {
 
     private Aurora() {}
 
+    /**
+     * One night's look. {@code ramp}: colours from foot to crown. {@code curtains}: seed offset, where it passes (below 0 =
+     * north), brightness. {@code fold}, {@code tall}, {@code rays}, {@code speed} scale the folds, height, streaking and
+     * movement. {@code light}: what it adds to the sky's light on the land.
+     */
+    private record Style(String name, int[] ramp, int fringe, int wash, float[][] curtains, float fold, float tall, float rays, float speed, float[] light) {}
+
+    private static final Style[] STYLES = {
+        new Style("emerald curtains", new int[] {0xC8FFD8, 0x3CF08A, 0x22B8A0, 0x8A3CFF}, 0xFF5C9E, 0x2AD88A,
+            new float[][] {{71, -2.4f, 1.7f}, {37, -0.9f, 2.1f}, {0, 0.25f, 2.4f}, {113, 1.7f, 1.5f}}, 1, 1, 1, 1, new float[] {-0.04f, 0.42f, 0.2f}),
+        new Style("quiet arc", new int[] {0xE8FFE0, 0x7CF59A, 0x35C878, 0x1E8C70}, 0xB0FFC0, 0x50D880,
+            new float[][] {{0, -2.1f, 3.0f}, {37, -2.7f, 1.6f}}, 0.3f, 0.5f, 0.2f, 0.5f, new float[] {0, 0.34f, 0.1f}),
+        new Style("red storm", new int[] {0xD8FFC8, 0x50F070, 0xF0406A, 0x981830}, 0xFF70B0, 0xC03858,
+            new float[][] {{71, -1.8f, 2.0f}, {0, -0.5f, 2.6f}, {37, 0.7f, 2.0f}, {113, 1.9f, 1.4f}}, 1.2f, 1.6f, 1.15f, 2, new float[] {0.4f, 0.12f, 0.1f}),
+        new Style("violet ribbons", new int[] {0xE8DCFF, 0x9A6CFF, 0x4858E8, 0xC040C0}, 0x40D8FF, 0x6A50E0,
+            new float[][] {{0, 0.5f, 2.8f}, {113, -1.5f, 2.4f}}, 1.9f, 0.75f, 0.6f, 1.2f, new float[] {0.18f, 0.06f, 0.46f}),
+        new Style("ice fan", new int[] {0xF0FFFF, 0x48E8E8, 0x3888E0, 0x5048B0}, 0xA0E8FF, 0x38B8D8,
+            new float[][] {{11, -2.3f, 1.5f}, {29, -1.75f, 1.6f}, {47, -1.25f, 1.8f}, {83, -0.75f, 1.5f}, {131, -0.25f, 1.2f}}, 0.55f, 1.25f, 0.85f, 0.8f, new float[] {0, 0.25f, 0.42f}),
+    };
+    private static Style style = STYLES[0];
+    /** Tests: a fixed look (below 0 = the night's). */
+    public static int forceStyle = -1;
+
+    public static float[] light() {
+        return style.light;
+    }
+
     public static void clear() {
         strength = 0;
         night = Long.MIN_VALUE;
@@ -44,6 +71,8 @@ public final class Aurora {
             long time = level.getOverworldClockTime();
             long day = time % 24000;
             long n = (time + 12000) / 24000;
+            // every night another look than the one before, all of them in five nights
+            style = STYLES[forceStyle >= 0 ? forceStyle % STYLES.length : (int) Math.floorMod(n * 2, (long) STYLES.length)];
             if (n != night) {
                 night = n;
                 seed = RandomSource.create(n * 0x2545F4914F6CDD1DL).nextFloat() * 100;
@@ -79,10 +108,8 @@ public final class Aurora {
             glow(buffer, pose);
             // inside the view distance fog, which fades this type
             float d = Math.max(62, Minecraft.getInstance().options.getEffectiveRenderDistance() * 14);
-            curtain(buffer, pose, t, seed + 71, d, -2.4f, 1.7f);
-            curtain(buffer, pose, t, seed + 37, d, -0.9f, 2.1f);
-            curtain(buffer, pose, t, seed, d, 0.25f, 2.4f);
-            curtain(buffer, pose, t, seed + 113, d, 1.7f, 1.5f);
+            Style look = style;
+            for (float[] c : look.curtains) curtain(buffer, pose, t * look.speed, seed + c[0], d, c[1], c[2]);
         });
     }
 
@@ -119,14 +146,16 @@ public final class Aurora {
     /** A faint green wash over the northern horizon, under the curtains. */
     private static void glow(com.mojang.blaze3d.vertex.VertexConsumer buffer, com.mojang.blaze3d.vertex.PoseStack.Pose pose) {
         int n = 48;
-        float d = DISTANCE * 1.5f, lo = d * (float) Math.tan(Math.toRadians(2)), hi = d * (float) Math.tan(Math.toRadians(26));
+        // faded out at both ends: an edge anywhere near the horizon draws a line across the sky
+        float d = DISTANCE * 1.5f, lo = d * (float) Math.tan(Math.toRadians(-14)), mid = d * (float) Math.tan(Math.toRadians(9)), hi = d * (float) Math.tan(Math.toRadians(30));
         for (int i = 0; i < n; i++) {
             float u0 = i / (float) n, u1 = (i + 1) / (float) n;
             double a0 = Math.toRadians(-90 + (u0 - 0.5) * 170), a1 = Math.toRadians(-90 + (u1 - 0.5) * 170);
             float e0 = (float) Math.pow(Math.sin(Math.PI * u0), 2), e1 = (float) Math.pow(Math.sin(Math.PI * u1), 2);
-            int c0 = alpha(e0 * strength * 0.16f) << 24 | 0x2AD88A, c1 = alpha(e1 * strength * 0.16f) << 24 | 0x2AD88A;
-            quad(buffer, pose, (float) Math.cos(a0) * d, (float) Math.sin(a0) * d, (float) Math.cos(a1) * d, (float) Math.sin(a1) * d,
-                lo, hi, lo, hi, c0, c0 & 0xFFFFFF, c1, c1 & 0xFFFFFF);
+            int c0 = alpha(e0 * strength * 0.12f) << 24 | style.wash, c1 = alpha(e1 * strength * 0.12f) << 24 | style.wash;
+            float x0 = (float) Math.cos(a0) * d, z0 = (float) Math.sin(a0) * d, x1 = (float) Math.cos(a1) * d, z1 = (float) Math.sin(a1) * d;
+            quad(buffer, pose, x0, z0, x1, z1, lo, mid, lo, mid, c0 & 0xFFFFFF, c0, c1 & 0xFFFFFF, c1);
+            quad(buffer, pose, x0, z0, x1, z1, mid, hi, mid, hi, c0, c0 & 0xFFFFFF, c1, c1 & 0xFFFFFF);
         }
     }
 
@@ -141,13 +170,13 @@ public final class Aurora {
             float u = i / (float) COLUMNS;
             px[i] = (u - 0.5f) * 8 + 0.25f * (float) Math.sin(u * 13 + seed - t * 0.002);
             // great slow folds with smaller ones running along them
-            pz[i] = north + 0.5f * (float) Math.sin(u * 7 + seed + t * 0.0035) + 0.22f * (float) Math.sin(u * 17 + seed * 2 - t * 0.006)
-                + 0.06f * (float) Math.sin(u * 47 + t * 0.011);
+            pz[i] = north + style.fold * (0.5f * (float) Math.sin(u * 7 + seed + t * 0.0035) + 0.22f * (float) Math.sin(u * 17 + seed * 2 - t * 0.006)
+                + 0.06f * (float) Math.sin(u * 47 + t * 0.011));
             base[i] = 1 + 0.07f * (float) Math.sin(u * 5.3 + seed + t * 0.0018);
             // fine rays drifting sideways, each with its own height
             float ray = 0.5f + 0.5f * (float) (0.5 * Math.sin(u * 131 + seed + t * 0.02) + 0.3 * Math.sin(u * 283 - t * 0.033) + 0.2 * Math.sin(u * 61 + t * 0.011));
-            ray = ray * ray;
-            height[i] = (1.25f + 0.25f * (float) Math.sin(u * 9 + seed * 1.3 + t * 0.0025)) * (0.6f + 0.8f * ray);
+            ray = Math.max(0, 0.45f + (ray * ray - 0.45f) * style.rays);
+            height[i] = style.tall * (1.25f + 0.25f * (float) Math.sin(u * 9 + seed * 1.3 + t * 0.0025)) * (0.6f + 0.8f * ray);
             float edge = (float) Math.pow(Math.sin(Math.PI * u), 0.8);
             float wave = (0.65f + 0.35f * (float) Math.sin(u * 11 - t * 0.025 + seed)) * (0.85f + 0.15f * (float) Math.sin(t * 0.01 + seed));
             // bright knots drifting along the curtain
@@ -162,17 +191,17 @@ public final class Aurora {
         }
         for (int i = 0; i < COLUMNS; i++) {
             // a pink fringe just under the foot
-            int p0 = alpha(lum[i] * 0.4f) << 24 | 0xFF5C9E, p1 = alpha(lum[i + 1] * 0.4f) << 24 | 0xFF5C9E;
+            int p0 = alpha(lum[i] * 0.4f) << 24 | style.fringe, p1 = alpha(lum[i + 1] * 0.4f) << 24 | style.fringe;
             sheet(buffer, pose, dist, px[i], pz[i], px[i + 1], pz[i + 1], base[i] - 0.06f, base[i], base[i + 1] - 0.06f, base[i + 1],
                 p0 & 0xFFFFFF, p0, p1 & 0xFFFFFF, p1);
             // the soft light spread round its foot, which is what fills the sky from underneath
-            int g0 = alpha(lum[i] * 0.2f) << 24 | 0x2CE890, g1 = alpha(lum[i + 1] * 0.2f) << 24 | 0x2CE890;
+            int g0 = alpha(lum[i] * 0.2f) << 24 | style.ramp[1], g1 = alpha(lum[i + 1] * 0.2f) << 24 | style.ramp[1];
             for (int side = -1; side <= 1; side += 2) {
                 float w = side < 0 ? 0.45f : 0.55f;
                 onSky(buffer, pose, dist, px[i], base[i], pz[i], g0);
                 onSky(buffer, pose, dist, px[i + 1], base[i + 1], pz[i + 1], g1);
-                onSky(buffer, pose, dist, px[i + 1], base[i + 1] + 0.1f, pz[i + 1] + side * w, 0x8A3CFF);
-                onSky(buffer, pose, dist, px[i], base[i] + 0.1f, pz[i] + side * w, 0x8A3CFF);
+                onSky(buffer, pose, dist, px[i + 1], base[i + 1] + 0.1f, pz[i + 1] + side * w, style.ramp[3]);
+                onSky(buffer, pose, dist, px[i], base[i] + 0.1f, pz[i] + side * w, style.ramp[3]);
             }
             for (int r = 0; r < ROWS; r++) {
                 float h0 = r / (float) ROWS, h1 = (r + 1) / (float) ROWS;
@@ -202,9 +231,9 @@ public final class Aurora {
     private static int colour(float h, float lum) {
         float f = Math.min(1, h / 0.035f) * (0.42f + 0.58f * (float) Math.exp(-3 * h)) * (float) Math.pow(1 - h, 0.8);
         int rgb;
-        if (h < 0.2f) rgb = mix(0xC8FFD8, 0x3CF08A, h / 0.2f);
-        else if (h < 0.55f) rgb = mix(0x3CF08A, 0x22B8A0, (h - 0.2f) / 0.35f);
-        else rgb = mix(0x22B8A0, 0x8A3CFF, (h - 0.55f) / 0.3f);
+        if (h < 0.2f) rgb = mix(style.ramp[0], style.ramp[1], h / 0.2f);
+        else if (h < 0.55f) rgb = mix(style.ramp[1], style.ramp[2], (h - 0.2f) / 0.35f);
+        else rgb = mix(style.ramp[2], style.ramp[3], (h - 0.55f) / 0.3f);
         return alpha(f * lum * 1.15f) << 24 | rgb;
     }
 

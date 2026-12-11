@@ -3,6 +3,7 @@ package io.github.profetgit.letitsnow.selftest;
 import io.github.profetgit.letitsnow.Config;
 import io.github.profetgit.letitsnow.Tune;
 import io.github.profetgit.letitsnow.blizzard.Blizzard;
+import io.github.profetgit.letitsnow.snow.Snowfall;
 import io.github.profetgit.letitsnow.breath.Fog;
 import io.github.profetgit.letitsnow.snow.Icicles;
 import io.github.profetgit.letitsnow.snow.SnowBacks;
@@ -64,6 +65,10 @@ final class Scenarios {
         if (only.equals("all") || only.contains("blizzard")) blizzard(s);
         if (only.equals("all") || only.contains("fog") && !only.contains("fogclip")) fog(s);
         if (only.contains("fogclip")) fogClip(s);
+        if (only.contains("snowfall")) snowfall(s);
+        if (only.contains("auroraland")) auroraLand(s);
+        if (only.contains("iceflakes")) iceFlakes(s);
+        if (only.contains("aurorastyles")) auroraStyles(s);
         // needs a 1920x1080 window: only when named
         if (only.contains("ui")) UiScenes.ui(s);
         return s;
@@ -150,6 +155,101 @@ final class Scenarios {
             .server(srv -> Config.get().tune.remove(Tune.BREATH_IDLE));
     }
 
+    /** A cabin at dusk in the snowfall; the first capture is vanilla's, the second the mod's. */
+    private static void snowfall(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -14 " + (Y - 1) + " -14 14 " + (Y - 1) + " 20 minecraft:snow_block");
+            cmd(srv, "fill -14 " + Y + " -14 14 " + (Y + 8) + " 20 minecraft:air");
+            cmd(srv, "fill -3 " + Y + " 6 3 " + (Y + 3) + " 11 minecraft:spruce_planks hollow");
+            cmd(srv, "fill -4 " + (Y + 4) + " 5 4 " + (Y + 4) + " 12 minecraft:spruce_slab");
+            cmd(srv, "fill -2 " + (Y + 1) + " 6 -1 " + (Y + 2) + " 6 minecraft:glass");
+            cmd(srv, "fill 1 " + Y + " 6 1 " + (Y + 1) + " 6 minecraft:air");
+            cmd(srv, "setblock 0 " + (Y + 2) + " 9 minecraft:lantern[hanging=false]");
+            cmd(srv, "setblock 0 " + (Y + 1) + " 9 minecraft:spruce_fence");
+            cmd(srv, "setblock 3 " + Y + " 3 minecraft:spruce_fence");
+            cmd(srv, "setblock 3 " + (Y + 1) + " 3 minecraft:lantern");
+            cmd(srv, "setblock -7 " + Y + " 10 minecraft:spruce_log");
+            cmd(srv, "fill -9 " + (Y + 1) + " 8 -5 " + (Y + 3) + " 12 minecraft:spruce_leaves[persistent=true]");
+            cmd(srv, "time set 13000");
+            cmd(srv, "weather rain");
+            cmd(srv, "tp @p 0.5 " + (Y + 0.6) + " -4.5 0 -4");
+        }).waitTicks(200)
+            .run(mc -> {
+                Config.get().snowfall = false;
+                mc.gui.hud.getChat().clearMessages(true);
+            }).waitTicks(5)
+            .capture("snow_before", 1).until("before", 200, mc -> !SelfTest.capturing())
+            .run(mc -> Config.get().snowfall = true).waitTicks(5)
+            .capture("snow_after", 300).until("snowfall frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .check("flakes drawn", mc -> Snowfall.drawn > 300 ? null : "only " + Snowfall.drawn)
+            .server(srv -> cmd(srv, "weather thunder")).waitTicks(240)
+            .capture("snow_storm", 180).until("storm frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .check("blizzard in thunder", mc -> Blizzard.level() > 0.7f ? null : "level " + Blizzard.level())
+            .server(srv -> cmd(srv, "weather clear"));
+    }
+
+    /** The five looks, one picture each. */
+    private static void auroraStyles(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fill -14 " + (Y - 1) + " -30 14 " + (Y - 1) + " 8 minecraft:snow_block");
+            cmd(srv, "weather clear");
+            cmd(srv, "time set 18000");
+            cmd(srv, "tp @p 0.5 " + (Y + 6) + " 8 180 -24");
+            io.github.profetgit.letitsnow.sky.Aurora.force = 1;
+        }).waitTicks(80).run(mc -> mc.gui.hud.getChat().clearMessages(true));
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            s.run(mc -> io.github.profetgit.letitsnow.sky.Aurora.forceStyle = n).waitTicks(20)
+                .capture("style" + (n + 1), 1).until("style " + n, 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten());
+        }
+        s.run(mc -> {
+            io.github.profetgit.letitsnow.sky.Aurora.forceStyle = -1;
+            io.github.profetgit.letitsnow.sky.Aurora.force = -1;
+        });
+    }
+
+    /** Looking down at ice over a lamp-lit bed while it snows: no flake may show what is under the ice. */
+    private static void iceFlakes(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fillbiome -16 " + (Y - 6) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -10 " + Y + " -10 10 " + (Y + 8) + " 10 minecraft:air");
+            cmd(srv, "fill -9 " + (Y - 4) + " -9 9 " + (Y - 4) + " 9 minecraft:black_concrete");
+            cmd(srv, "fill -9 " + (Y - 3) + " -9 9 " + (Y - 2) + " 9 minecraft:air");
+            cmd(srv, "fill -9 " + (Y - 1) + " -9 9 " + (Y - 1) + " 9 minecraft:ice");
+            cmd(srv, "time set noon");
+            cmd(srv, "weather rain");
+            cmd(srv, "tp @p 0.5 " + (Y + 2) + " 0.5 0 55");
+        }).waitTicks(220).run(mc -> mc.gui.hud.getChat().clearMessages(true))
+            .capture("ice_flakes", 1).until("ice frames", 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten());
+    }
+
+    /** From a height, looking north over snow: without the aurora, then with it. */
+    private static void auroraLand(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "kill @e[type=!player]");
+            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
+            cmd(srv, "fill -14 " + (Y - 1) + " -30 14 " + (Y - 1) + " 8 minecraft:snow_block");
+            cmd(srv, "fill -14 " + Y + " -30 14 " + (Y + 8) + " 8 minecraft:air");
+            cmd(srv, "fill -3 " + Y + " -14 3 " + (Y + 3) + " -10 minecraft:spruce_planks");
+            cmd(srv, "weather clear");
+            cmd(srv, "time set 18000");
+            cmd(srv, "tp @p 0.5 " + (Y + 14) + " 8 180 4");
+            io.github.profetgit.letitsnow.sky.Aurora.force = 0;
+        }).waitTicks(100).run(mc -> mc.gui.hud.getChat().clearMessages(true))
+            .capture("aurora_off", 1).until("off", 200, mc -> !SelfTest.capturing())
+            .run(mc -> io.github.profetgit.letitsnow.sky.Aurora.force = 1).waitTicks(20)
+            .capture("aurora_on", 1).until("on", 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+            .run(mc -> io.github.profetgit.letitsnow.sky.Aurora.force = -1);
+    }
+
     private static void blizzard(Script s) {
         int[] before = {0};
         s.server(srv -> {
@@ -162,10 +262,10 @@ final class Scenarios {
             cmd(srv, "weather rain");
             Config.get().tune.put(Tune.BLIZZARD_FORCE, 1.0);
         }).waitTicks(120)
-            .run(mc -> before[0] = Blizzard.spawned)
+            .run(mc -> before[0] = 0)
             .waitTicks(100)
             .check("blizzard rises", mc -> Blizzard.level() > 0.8f ? null : "level " + Blizzard.level())
-            .check("flakes blown", mc -> Blizzard.spawned - before[0] > 200 ? null : "only " + (Blizzard.spawned - before[0]))
+            .check("flakes blown", mc -> Snowfall.drawn - before[0] > 600 ? null : "only " + Snowfall.drawn)
             .capture("blizzard", 8).until("blizzard frames", 400, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
             .server(srv -> {
                 Config.get().blizzard = false;

@@ -4,6 +4,8 @@ import io.github.profetgit.letitsnow.Config;
 import io.github.profetgit.letitsnow.Tune;
 import io.github.profetgit.letitsnow.wind.Wind;
 import io.github.profetgit.letitsnow.snow.Cold;
+import io.github.profetgit.letitsnow.snow.Snowfall;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -15,12 +17,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Snow driven sideways by the mod's wind: in thunder or the strongest gusts of snowfall, streaks of vanilla snowflake
- * particles race across the land (they are particles, so shader packs draw them) and each gust lifts loose snow off the ground.
+ * Snow driven sideways by the mod's wind: in a thunderstorm {@code Snowfall} drives its flakes into streaks and the fog closes in. With the mod's
+ * snowfall off, vanilla snowflake particles blow across the land instead.
  */
 public final class Blizzard {
     private static final RandomSource RANDOM = RandomSource.create();
     private static float level;
+    private static float outside;
+    private static float thick = 1;
+    private static Howl howl;
     private static double fed;
     /** Particles added since the game started, for the test scenes. */
     public static int spawned;
@@ -30,6 +35,16 @@ public final class Blizzard {
     /** 0 calm .. 1 full blizzard, eased so it never pops. */
     public static float level() {
         return level;
+    }
+
+    /** How thick the white-out is here: the blizzard, less under cover. */
+    public static float whiteout() {
+        return Math.min(1, level * thick) * outside * outside;
+    }
+
+    /** 0..1 how hard the wind is heard: quieter under cover, never silent while the storm is on. */
+    static float howling() {
+        return level * (0.25f + 0.75f * outside);
     }
 
     public static void tick(Minecraft mc) {
@@ -43,18 +58,23 @@ public final class Blizzard {
         float rain = world.getRainLevel(1);
         float target = 0;
         if (rain > 0 && Cold.at(world, me)) {
-            double t = Wind.time(world, 1);
             double force = Tune.get(Tune.BLIZZARD_FORCE);
             if (force > 0) target = (float) force;
             else {
                 double edge = Tune.get(Tune.BLIZZARD_GUST);
+                double t = Wind.time(world, 1);
                 double blow = Math.clamp((Wind.gust(t, me.getX(), me.getZ()) - edge) / Math.max(0.05, 1 - edge), 0, 1);
-                double thunder = world.getThunderLevel(1);
-                target = (float) (rain * Math.min(1, thunder + (1 - thunder) * 0.7 * blow * blow * (3 - 2 * blow)));
+                target = (float) (rain * world.getThunderLevel(1) * (0.8 + 0.2 * blow));
             }
         }
+        // the white-out closes in only where the sky can be seen
+        outside = Mth.approach(outside, world.getBrightness(LightLayer.SKY, BlockPos.containing(mc.player.getEyePosition())) / 15f, 0.03f);
+        double here = Wind.gust(Wind.time(world, 1), me.getX(), me.getZ());
+        thick = Mth.approach(thick, (float) (0.8 + 0.3 * here), 0.01f);
+        if (level > 0.02f && (howl == null || !mc.getSoundManager().isActive(howl))) mc.getSoundManager().play(howl = new Howl());
         level = Mth.approach(level, target, target > level ? 1 / 100f : 1 / 60f);
-        if (level < 0.02f) return;
+        // the mod's own flakes make the blizzard; these particles stand in when they are off
+        if (level < 0.02f || Snowfall.on()) return;
         ParticleStatus status = mc.options.particles().get();
         if (status == ParticleStatus.MINIMAL) return;
         double t = Wind.time(world, 1);

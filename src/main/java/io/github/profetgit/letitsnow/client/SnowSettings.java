@@ -33,7 +33,8 @@ public final class SnowSettings {
             bool("snowballSplats", "Snowball splats", "Thrown snowballs leave a splat of snow on walls, windows, animals and players that slowly slides off.", c -> c.snowballSplats, (c, v) -> c.snowballSplats = v),
             bool("glassFrost", "Snowy windows", "In snowy places windows get a snow frame and snow on the sill.", c -> c.glassFrost, (c, v) -> c.glassFrost = v));
         m.group("Winter",
-            bool("blizzard", "Blizzards", "In thunder and the strongest gusts of snowfall, snow streaks sideways on the wind and gusts lift loose snow off the ground. Off when Particles is set to Minimal.", c -> c.blizzard, (c, v) -> c.blizzard = v));
+            bool("snowfall", "Cozy snowfall", "Falling snow is single soft flakes that drift and sway, near and far, in place of the game's flat sheets.", c -> c.snowfall, (c, v) -> c.snowfall = v),
+            bool("blizzard", "Blizzards", "In a thunderstorm in snowy places the snow streaks sideways on the wind, loose snow skims the ground and the view whites out.", c -> c.blizzard, (c, v) -> c.blizzard = v));
         m.group("Sky",
             bool("aurora", "Northern lights", "On some clear nights in snowy places, green light curtains ripple over the northern sky.", c -> c.aurora, (c, v) -> c.aurora = v),
             Setting.range("auroraNights", "How often the northern lights come", "How many clear nights in snowy places have northern lights: every night, or one night in so many.", 1, 20,

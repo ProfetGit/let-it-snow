@@ -20,6 +20,8 @@ public final class Config {
     private static Path file;
 
     public boolean enabled = true;
+    /** Falling snow drawn as single flakes in place of vanilla's columns. */
+    public boolean snowfall = true;
     /** Snow drawn around fences, plants and other thin blocks standing in it. */
     public boolean snowFill = true;
     public boolean icicles = true;

@@ -24,6 +24,7 @@ public abstract class LevelRendererMixin {
         Prints.submit(pass);
         SnowBacks.submit(pass);
         io.github.profetgit.letitsnow.snow.Splats.submit(pass);
+        io.github.profetgit.letitsnow.snow.Snowfall.submit(pass);
         Puff.submit(pass);
         Fog.submit(pass);
         io.github.profetgit.letitsnow.sky.NightSky.submit(pass);

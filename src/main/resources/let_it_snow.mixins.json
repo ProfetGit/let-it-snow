@@ -4,6 +4,8 @@
   "package": "io.github.profetgit.letitsnow.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AuroraLightMixin",
+    "BlizzardFogMixin",
     "ChannelMixin",
     "ClientLevelMixin",
     "LevelRendererMixin",
@@ -14,6 +16,7 @@
     "SnowballHitMixin",
     "SnowFillMixin",
     "SnowReadyMixin",
+    "WeatherMixin",
     "compat.SodiumSnowMixin",
     "compat.SodiumSnowReadyMixin"
   ],
