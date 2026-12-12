@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-12
+
+- Snow builds up much faster on the blocks you place (buttons, stairs, trapdoors, fences): about a minute in the open, sooner in a blizzard.
+- Under roof edges it no longer takes around ten minutes to show.
+
 ## 0.1.0 — 2026-12-11
 
 First beta, for Minecraft 26.4 on Fabric, NeoForge and Forge (Quilt can load the Fabric file).

@@ -540,7 +540,8 @@ public final class SnowCaps {
         if (exposed(level, s, pos)) return 1;
         if (s.getBlock() instanceof LeavesBlock || divider(level.getBlockState(pos.above()))) return 0;
         BlockPos from = drift(level, pos, s);
-        return from == null ? 0 : 1 / (distance(pos, from) + 0.5);
+        // drifted snow builds slower, but never less than half as fast: a wait of ten minutes read as broken
+        return from == null ? 0 : Math.max(0.5, 1 / (distance(pos, from) + 0.5));
     }
 
     /** Re-mesh this block and, when it sits on a section's edge, the neighbour that joins its cap. */
@@ -769,7 +770,7 @@ public final class SnowCaps {
         if (walk == null) return;
         double need = Math.max(20, Tune.get(Tune.SNOW_PHASE));
         RandomSource r = level.getRandom();
-        if (clock % 20 == 0) SnowFill.grow(level, 2 * need);
+        if (clock % 20 == 0) SnowFill.grow(level, need);
         // a twentieth each tick: every pile once a second, never all in one tick
         for (int left = PILES.size() / 19 + 1; left > 0 && walk.hasNext(); left--) {
             Map.Entry<Long, Pile> e = walk.next();
@@ -804,7 +805,8 @@ public final class SnowCaps {
                 p.progress += 20 * (0.4 + 1.2 * r.nextDouble()) * (falling ? feed : 0.5);
                 if (p.progress < need) continue;
                 p.progress = 0;
-                phase += falling ? 1 : -1;
+                // a first dusting shows only on leaves: everything else goes straight to its cap
+                phase = falling && !leaf && phase == 0 ? 2 : phase + (falling ? 1 : -1);
             }
             if (phase == p.phase) continue;
             p.phase = Math.min(phase, most);

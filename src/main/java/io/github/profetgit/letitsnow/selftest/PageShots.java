@@ -75,6 +75,15 @@ final class PageShots {
                     case "mod" -> s.run(mc -> io.github.profetgit.letitsnow.Config.get().enabled = a[0].equals("on"));
                     case "glass" -> s.run(mc -> SelfTest.record("glass", true, io.github.profetgit.letitsnow.snow.WindowGlass.describe(
                         origin.getX() - 1, origin.getY() + 35, origin.getZ() - 2, origin.getX() + 2, origin.getY() + 39, origin.getZ() + 2)));
+                    case "piles" -> s.run(mc -> {
+                        var lo = origin.offset(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+                        var hi = origin.offset(Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]));
+                        StringBuilder b = new StringBuilder("raining=" + mc.level.isRaining() + " ");
+                        for (var q : net.minecraft.core.BlockPos.betweenClosed(lo, hi))
+                            if (mc.level.getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.ButtonBlock)
+                                b.append("[button ").append(q.toShortString()).append(" phase=").append(io.github.profetgit.letitsnow.snow.SnowCaps.phase(q)).append("] ");
+                        SelfTest.record("piles", true, b.toString());
+                    });
                     case "shot" -> s.run(mc -> mc.gui.hud.getChat().clearMessages(true))
                         .capture(a[0], Integer.parseInt(a[1]))
                         .until(a[0], 6000, mc -> !SelfTest.capturing() && SelfTest.framesWritten());

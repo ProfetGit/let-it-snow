@@ -11,7 +11,7 @@ public final class Tune {
     static final Map<String, Double> DEFAULTS = new LinkedHashMap<>();
 
     /** Ticks of snowfall per phase of the snow on fences and walls. */
-    public static final String SNOW_PHASE = def("snow.phase", 2000);
+    public static final String SNOW_PHASE = def("snow.phase", 900);
     /** Blocks sideways that snow drifts in under a roof or eave from open sky. */
     public static final String SNOW_DRIFT = def("snow.drift", 3);
     /** Ticks of steady snowfall for an animal's back to fill with snow. */
