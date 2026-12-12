@@ -8,6 +8,8 @@
 
 ![Northern lights: five looks that light the land.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/aurora.webp)
 
+![Snowy windows, icicles, and footprints in the snow.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/details.webp)
+
 ![Icicles. Snow around fences and plants. Snowy windows.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/also.webp)
 
 ![Cold breath that fogs glass. Snowy hush. A deeper night sky.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/feel.webp)
