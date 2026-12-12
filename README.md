@@ -1,6 +1,6 @@
 ![Let it snow!](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/banner.webp)
 
-![Winter all around: new snowfall, and snow settles on animals.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/hero.webp)
+![Winter all around: new snowfall and northern lights.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/hero.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/desc/title-features.webp)
 
