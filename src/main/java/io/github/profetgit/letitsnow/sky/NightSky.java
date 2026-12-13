@@ -9,7 +9,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+//? if >=26.1 {
 import net.minecraft.world.attribute.EnvironmentAttributes;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -203,17 +205,25 @@ public final class NightSky {
         float wantG = 0, wantH = 0, wantR = 0;
         if (Config.get().enabled && Config.get().nightSky && level.dimension() == Level.OVERWORLD) {
             Vec3 cam = mc.player != null ? mc.player.position() : Vec3.ZERO;
+//? if >=26.1 {
             var at = level.environmentAttributes();
             float sb = at.getValue(EnvironmentAttributes.STAR_BRIGHTNESS, cam);
             float star = at.getValue(EnvironmentAttributes.STAR_ANGLE, cam) * Mth.DEG_TO_RAD;
             float moon = at.getValue(EnvironmentAttributes.MOON_ANGLE, cam) * Mth.DEG_TO_RAD;
+            float sun = at.getValue(EnvironmentAttributes.SUN_ANGLE, cam) * Mth.DEG_TO_RAD;
+            int phase = at.getValue(EnvironmentAttributes.MOON_PHASE, cam).index();
+//?} else {
+/*            float sb = level.getStarBrightness(1);
+            float star = level.getTimeOfDay(1) * Mth.TWO_PI;
+            float sun = star, moon = star + Mth.PI;
+            int phase = level.getMoonPhase();
+*///?}
             sa = Mth.sin(star);
             ca = Mth.cos(star);
             float tilt = Sun.tilt();
-            sunY = Mth.cos(at.getValue(EnvironmentAttributes.SUN_ANGLE, cam) * Mth.DEG_TO_RAD) * Mth.cos(tilt);
+            sunY = Mth.cos(sun) * Mth.cos(tilt);
             sr = Mth.sin(tilt);
             cr = Mth.cos(tilt);
-            int phase = at.getValue(EnvironmentAttributes.MOON_PHASE, cam).index();
             full = Math.abs(phase - 4) / 4f;
             // the moon's direction, as Rays finds it
             MOON.set(-Mth.sin(moon), Mth.cos(moon) * cr, -Mth.cos(moon) * sr);
@@ -268,12 +278,17 @@ public final class NightSky {
 
     /** Shader packs draw their own sky pass and drop foreign stars there, so they keep the per-frame ones. */
     private static boolean still() {
+//? if >=26.1 {
         return stillStars && !io.github.profetgit.letitsnow.pop.ShaderPack.active();
+//?} else {
+/*        return false;
+*///?}
     }
 
     private static final int BUCKETS = 8;
     private static final int[] FIRST = new int[BUCKETS], QUADS = new int[BUCKETS];
     private static final float[] LEVEL = new float[BUCKETS];
+//? if >=26.1 {
     private static com.mojang.renderpearl.api.buffers.GpuBuffer starBuffer;
     private static com.mojang.blaze3d.pipeline.RenderPipeline starPipeline;
 
@@ -361,6 +376,7 @@ public final class NightSky {
             out.addVertex(d.x * 100 + r.x * x + u.x * y, d.y * 100 + r.y * x + u.y * y, d.z * 100 + r.z * x + u.z * y).setColor(argb);
         }
     }
+//?}
 
     private static final float[] WX = new float[(U + 1) * (V + 1) * 3];
     private static final int[] COL = new int[(U + 1) * (V + 1)];

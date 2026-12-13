@@ -1,11 +1,8 @@
 package io.github.profetgit.letitsnow.snow;
 
 import net.minecraft.world.level.BlockAndLightGetter;
-import org.joml.Vector3fc;
 import org.joml.Vector3f;
-import net.minecraft.util.RandomSource;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import java.util.List;
 import java.util.ArrayList;
@@ -33,24 +30,11 @@ public final class SnowFill {
         BlockState snow = state.getBlock() instanceof FlowerBedBlock ? at(level, pos, state) : null;
         if (snow == null) return model;
         float rise = snow != null ? snow.getValue(SnowLayerBlock.LAYERS) / 8f : 0.125f;
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(state.getSeed(pos)), parts);
         List<BakedQuad> quads = new ArrayList<>();
-        for (BlockStateModelPart part : parts) {
-            for (BakedQuad q : part.getQuads(null)) quads.add(up(q, rise));
-            for (Direction d : Direction.values())
-                for (BakedQuad q : part.getQuads(d)) quads.add(up(q, rise));
-        }
-        return new SnowCaps.Model(List.copyOf(quads), model.particleMaterial(), model.materialFlags(), false);
-    }
-
-    private static BakedQuad up(BakedQuad q, float rise) {
-        return new BakedQuad(up(q.position0(), rise), up(q.position1(), rise), up(q.position2(), rise), up(q.position3(), rise),
-            q.packedUV0(), q.packedUV1(), q.packedUV2(), q.packedUV3(), q.direction(), q.materialInfo());
-    }
-
-    private static Vector3f up(Vector3fc v, float rise) {
-        return new Vector3f(v.x(), v.y() + rise, v.z());
+        for (BakedQuad q : Quads.of(model, state, pos, null)) quads.add(Quads.moved(q, rise));
+        for (Direction d : Direction.values())
+            for (BakedQuad q : Quads.of(model, state, pos, d)) quads.add(Quads.moved(q, rise));
+        return Quads.like(model, quads, false);
     }
 
     private static Boolean shown, iced;

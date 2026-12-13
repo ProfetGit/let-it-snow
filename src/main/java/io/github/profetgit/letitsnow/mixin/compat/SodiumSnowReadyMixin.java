@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** SnowReadyMixin for Sodium's mesher. */
 @Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.world.LevelSlice", remap = false)
+@Mixin(targets = {"net.caffeinemc.mods.sodium.client.world.LevelSlice", "me.jellysquid.mods.sodium.client.world.WorldSlice"}, remap = false)
 public abstract class SodiumSnowReadyMixin {
     @Inject(method = "prepare", at = @At("HEAD"), remap = false, require = 0)
     private static void let_it_snow$snowReady(Level level, SectionPos section, @Coerce Object cache, CallbackInfoReturnable<Object> cir) {

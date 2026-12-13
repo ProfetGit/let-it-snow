@@ -1,5 +1,6 @@
 package io.github.profetgit.letitsnow.fx;
 
+//? if >=26.1 {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import io.github.profetgit.letitsnow.LetItSnow;
 import java.util.EnumMap;
@@ -38,3 +39,4 @@ public final class Oit {
         return stage -> stage == null ? plain : variants.get(stage);
     }
 }
+//?}

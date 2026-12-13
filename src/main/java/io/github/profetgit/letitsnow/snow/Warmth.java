@@ -11,7 +11,6 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,14 +62,9 @@ public final class Warmth {
 
     /** The ground's top face, to be drawn one block down from a melted cell: the snow had hidden it. */
     public static BlockStateModel floor(BlockState ground, BlockPos below, BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(ground.getSeed(below)), parts);
-        List<BakedQuad> quads = new ArrayList<>();
-        for (BlockStateModelPart part : parts) {
-            for (BakedQuad q : part.getQuads(Direction.UP)) quads.add(q);
-            for (BakedQuad q : part.getQuads(null)) if (q.direction() == Direction.UP) quads.add(q);
-        }
-        return new SnowCaps.Model(List.copyOf(quads), model.particleMaterial(), model.materialFlags(), false);
+        List<BakedQuad> quads = new ArrayList<>(Quads.of(model, ground, below, Direction.UP));
+        for (BakedQuad q : Quads.of(model, ground, below, null)) if (Quads.facing(q) == Direction.UP) quads.add(q);
+        return Quads.like(model, quads, false);
     }
 
     /** The ground beside the fire loses its snowy sides. */
@@ -192,11 +186,9 @@ public final class Warmth {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             if (!set.contains(BlockPos.asLong(pos.getX() + d.getStepX(), pos.getY(), pos.getZ() + d.getStepZ()))) continue;
             if (quads == null) quads = new ArrayList<>();
-            List<BlockStateModelPart> parts = new ArrayList<>();
-            model.collectParts(RandomSource.create(snow.getSeed(pos)), parts);
-            for (BlockStateModelPart part : parts) quads.addAll(part.getQuads(d));
+            quads.addAll(Quads.of(model, snow, pos, d));
         }
-        return quads == null ? null : new SnowCaps.Model(List.copyOf(quads), model.particleMaterial(), model.materialFlags(), false);
+        return quads == null ? null : Quads.like(model, quads, false);
     }
 
     /** Wisps off the damp ground, and drops off icicles by the fire. */

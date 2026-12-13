@@ -116,6 +116,7 @@ public final class Aurora {
 
     private static final int ROWS = 12;
 
+//? if >=26.1 {
     /**
      * Vanilla's lightning look (additive) without writing depth: the curtain folds over itself, and a written fold hid
      * the light behind it as dark patches.
@@ -143,6 +144,25 @@ public final class Aurora {
             return RenderTypes.lightning();
         }
     }
+//?} else {
+/*    // Vanilla's lightning look (additive) without writing depth.
+    private static RenderType glowType() {
+        return new RenderType("let_it_snow_aurora", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR,
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 1536, false, false, () -> {
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            com.mojang.blaze3d.systems.RenderSystem.blendFunc(770, 1);
+            com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+            com.mojang.blaze3d.systems.RenderSystem.disableCull();
+            com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getRendertypeLightningShader);
+        }, () -> {
+            com.mojang.blaze3d.systems.RenderSystem.enableCull();
+            com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+            com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+            com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        }) {};
+    }
+*///?}
 
     /** A faint green wash over the northern horizon, under the curtains. */
     private static void glow(com.mojang.blaze3d.vertex.VertexConsumer buffer, com.mojang.blaze3d.vertex.PoseStack.Pose pose) {

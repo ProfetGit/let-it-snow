@@ -358,6 +358,7 @@ final class Scenarios {
     private static void smoke(Script s) {
         s.check("mod loaded", mc -> io.github.profetgit.letitsnow.LetItSnow.platform().isModLoaded("let_it_snow") ? null : "let_it_snow not loaded")
             .check("player alive", mc -> mc.player.isAlive() ? null : "player not alive")
+            .check("snow mesher hooked", mc -> TestCompat.meshed() ? null : "no mesher mixin ran")
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())
             .waitTicks(10);

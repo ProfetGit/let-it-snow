@@ -24,7 +24,7 @@ final class TestCompat {
     private TestCompat() {}
 
     static void createWorld(Minecraft mc, String name) {
-//? if >=1.21.2 {
+//? if >=26.1 {
         mc.createWorldOpenFlows().createFreshLevel(name,
             new LevelSettings(name, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
             new WorldOptions(42L, false, false),
@@ -39,10 +39,20 @@ final class TestCompat {
 
     /** Normal terrain with structures, for page footage. */
     static void createNaturalWorld(Minecraft mc, String name) {
+//? if >=26.1 {
         mc.createWorldOpenFlows().createFreshLevel(name,
             new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
             new WorldOptions(42L, true, false),
             WorldPresets::createNormalWorldDimensions, mc.gui.screen());
+//?} else {
+/*        mc.createWorldOpenFlows().createFreshLevel(name,
+            new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+            new WorldOptions(42L, true, false), WorldPresets::createNormalWorldDimensions
+//? if >=1.21 {
+            /^, mc.gui.screen()^/
+//?}
+        );
+*///?}
     }
 
     /** Warm client: closes the current world and returns towards the title screen. */
@@ -65,6 +75,15 @@ final class TestCompat {
         Screenshot.takeScreenshot(target, then);
 //?} else {
 /*        then.accept(Screenshot.takeScreenshot(target));
+*///?}
+    }
+
+    /** Whether a mesher hook has run; only asked before 26.1, where a missed one is silent. */
+    static boolean meshed() {
+//? if >=26.1 {
+        return true;
+//?} else {
+/*        return io.github.profetgit.letitsnow.snow.Quads.meshed;
 *///?}
     }
 

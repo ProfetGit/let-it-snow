@@ -3,14 +3,18 @@ package io.github.profetgit.letitsnow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4fc;
-//? if >=1.21.2 {
+//? if >=26.1 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 //?} else {
-/*import io.github.profetgit.letitsnow.pop.ShaderPack;
+/*import io.github.profetgit.letitsnow.legacy.CameraRenderState;
+import io.github.profetgit.letitsnow.legacy.SubmitNodeCollector;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 *///?}
@@ -24,7 +28,7 @@ public final class RenderPass {
     public int order;
     /** 1.21.11: the camera state carries no matrices; LevelRendererMixin copies them here at the start of renderLevel. */
     public static final org.joml.Matrix4f FRAME_PROJECTION = new org.joml.Matrix4f(), FRAME_VIEW = new org.joml.Matrix4f();
-//? if >=1.21.2 {
+//? if >=26.1 {
     public final SubmitNodeCollector collector;
     public final CameraRenderState camera;
 
@@ -55,30 +59,40 @@ public final class RenderPass {
     public void flush() {
     }
 //?} else {
-/*    public final MultiBufferSource.BufferSource buffers;
+/*    public final SubmitNodeCollector collector;
+    public final CameraRenderState camera;
+    private final MultiBufferSource.BufferSource buffers;
     private final Set<RenderType> used = new LinkedHashSet<>();
+    // see-through things of this frame, held until the water is drawn
+    private static final List<Runnable> LATER = new ArrayList<>();
 
-    public RenderPass(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, Matrix4fc projection, Matrix4fc viewRotation) {
+    public RenderPass(PoseStack ps, MultiBufferSource.BufferSource buffers, Camera eye) {
         this.ps = ps;
         this.buffers = buffers;
-        this.cam = cam;
-        this.projection = projection;
-        this.viewRotation = viewRotation;
+        this.collector = new SubmitNodeCollector(buffers, used::add);
+        this.cam = eye.getPosition();
+        this.camera = new CameraRenderState(cam, new org.joml.Quaternionf(eye.rotation()));
+        this.projection = new org.joml.Matrix4f();
+        this.viewRotation = new org.joml.Matrix4f();
+        LATER.clear();
     }
 
-    public void used(RenderType type) {
-        used.add(type);
+    public void after(RenderType type, SubmitNodeCollector.CustomGeometryRenderer draw) {
+        PoseStack.Pose pose = ps.last().copy();
+        LATER.add(() -> {
+            SubmitNodeCollector.emit(draw, pose, buffers.getBuffer(type));
+            buffers.endBatch(type);
+        });
     }
 
     public void flush() {
-        for (RenderType t : used) {
-            // block copies are lit like the chunk mesh when drawn in Iris's terrain phase (items and the rest stay as they are)
-            String phase = t == RenderType.solid() ? "TERRAIN_SOLID" : t == RenderType.cutout() ? "TERRAIN_CUTOUT"
-                : t == RenderType.cutoutMipped() ? "TERRAIN_CUTOUT_MIPPED" : t == RenderType.translucent() ? "TERRAIN_TRANSLUCENT" : null;
-            if (phase != null) ShaderPack.phase(phase);
-            buffers.endBatch(t);
-            if (phase != null) ShaderPack.phase(null);
-        }
+        used.forEach(buffers::endBatch);
+        used.clear();
+    }
+
+    public static void drawLater() {
+        LATER.forEach(Runnable::run);
+        LATER.clear();
     }
 *///?}
 }

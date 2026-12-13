@@ -1,5 +1,6 @@
 package io.github.profetgit.letitsnow.mixin;
 
+//? if >=26.1 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import io.github.profetgit.letitsnow.sky.NightSky;
@@ -18,3 +19,11 @@ public class SkyRendererMixin {
         NightSky.drawStars(pass, poseStack, starAngle);
     }
 }
+//?} else {
+/*import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+
+// no counterpart before 26.1
+@Mixin(Minecraft.class)
+public abstract class SkyRendererMixin {}
+*///?}

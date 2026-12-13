@@ -5,11 +5,17 @@ import io.github.profetgit.letitsnow.LetItSnow;
 import io.github.profetgit.letitsnow.RenderPass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+//? if >=26.1 {
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
+//?}
 import net.minecraft.client.renderer.rendertype.RenderType;
+//? if >=26.1 {
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
+//?} else {
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
 import net.minecraft.resources.Identifier;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +36,7 @@ public final class Texels {
         return whiteId = id;
     }
 
+//? if >=26.1 {
     private static final Map<Identifier, TextureResources> MADE = new HashMap<>();
 
     /** Uploads an image made in code and takes it over: nearest, repeating. Registering an id again frees the old one. */
@@ -51,4 +58,14 @@ public final class Texels {
             storage.order(0).afterTerrain.submit(new CustomFeatureRenderer.Submit(pass.ps.last().copy(), type, draw));
         else pass.collector.submitCustomGeometry(pass.ps, type, draw);
     }
+//?} else {
+/*    public static void register(Identifier id, NativeImage image) {
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+    }
+
+    // Draws see-through geometry after the water.
+    public static void afterWater(RenderPass pass, RenderType type, SubmitNodeCollector.CustomGeometryRenderer draw) {
+        pass.after(type, draw);
+    }
+*///?}
 }

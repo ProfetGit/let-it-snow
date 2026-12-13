@@ -67,6 +67,46 @@
           "vars": {
             "scene": "smoke"
           }
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": [
+              "smoke",
+              "icicles"
+            ]
+          }
+        },
+        {
+          "mc": "1.21.1",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
+        },
+        {
+          "mc": "1.20.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": [
+              "smoke",
+              "icicles"
+            ]
+          }
+        },
+        {
+          "mc": "1.20.1",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
         }
       ]
     },
@@ -106,6 +146,46 @@
           "vars": {
             "scene": "smoke"
           }
+        },
+        {
+          "mc": "1.21.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": [
+              "smoke",
+              "icicles"
+            ]
+          }
+        },
+        {
+          "mc": "1.21.1",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
+        },
+        {
+          "mc": "1.20.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": [
+              "smoke",
+              "icicles"
+            ]
+          }
+        },
+        {
+          "mc": "1.20.1",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
         }
       ]
     }
@@ -132,6 +212,10 @@
         "FreshAnimations_*.zip",
         "FA+Player-*.zip"
       ]
+    },
+    "shaderpack": {
+      "profile": "Fabric 26.3",
+      "shaders": true
     }
   },
   "mp": {

@@ -18,7 +18,9 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.LightLayer;
+//? if >=26.1 {
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+//?}
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -199,14 +201,26 @@ public final class Puff extends SingleQuadParticle {
         return false;
     }
 
+//? if >=26.1 {
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partial) {
+        if (show(camera, partial)) super.extract(state, camera, partial);
+    }
+//?} else {
+/*    @Override
+    protected void draw(RenderPass pass, Camera camera, float partial) {
+        if (show(camera, partial)) super.draw(pass, camera, partial);
+    }
+*///?}
+
+    /** False when there is nothing left for the game to draw. */
+    private boolean show(Camera camera, float partial) {
         alpha = solid * clearance(camera, partial);
-        if (alpha <= 0.02f) return;
-        if (ShaderPack.active()) {
-            SHADED.add(new Seen(Mth.lerp(partial, xo, x), Mth.lerp(partial, yo, y), Mth.lerp(partial, zo, z),
-                new Quaternionf(camera.rotation()), getQuadSize(partial), getU0(), getU1(), getV0(), getV1(), alpha, daylight()));
-        } else super.extract(state, camera, partial);
+        if (alpha <= 0.02f) return false;
+        if (!ShaderPack.active()) return true;
+        SHADED.add(new Seen(Mth.lerp(partial, xo, x), Mth.lerp(partial, yo, y), Mth.lerp(partial, zo, z),
+            new Quaternionf(camera.rotation()), getQuadSize(partial), getU0(), getU1(), getV0(), getV1(), alpha, daylight()));
+        return false;
     }
 
     /** As bright as the air around it: the see-through draw under shader packs does no lighting of its own. */

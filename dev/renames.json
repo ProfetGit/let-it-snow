@@ -1,0 +1,378 @@
+[
+ {
+  "regex": "import net\\.minecraft\\.data\\.AtlasIds;",
+  "to": "",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getAtlasManager\\(\\)\\.getAtlasOrThrow\\(AtlasIds\\.(\\w+)\\)\\s*\\.getSprite\\(",
+  "to": "getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_$1).apply(",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "Minecraft\\.getInstance\\(\\)\\.getTextureAtlas\\(net\\.minecraft\\.client\\.renderer\\.texture\\.TextureAtlas\\.LOCATION_(\\w+)\\)\\.apply\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Atlases.$1(",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "mc\\.getTextureAtlas\\(net\\.minecraft\\.client\\.renderer\\.texture\\.TextureAtlas\\.LOCATION_(\\w+)\\)\\.apply\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Atlases.$1(",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.resources\\.model\\.cuboid\\.CuboidFace\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.CuboidFace",
+  "when": "<26.1"
+ },
+ {
+  "regex": "com\\.mojang\\.blaze3d\\.platform\\.Transparency\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.Transparency",
+  "when": "<26.1"
+ },
+ {
+  "regex": "com\\.mojang\\.math\\.Quadrant\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.Quadrant",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.resources\\.model\\.sprite\\.Material\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.Material",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.util\\.ARGB\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.ARGB",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.util\\.LightCoordsUtil\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.LightCoordsUtil",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.SubmitNodeCollector",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.entity\\.state\\.LivingEntityRenderState\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.LivingEntityRenderState",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.particle\\.SingleQuadParticle\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.SingleQuadParticle",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bBakedQuad\\.FLAG_TRANSLUCENT\\b",
+  "to": "1",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.resources\\.model\\.geometry\\.BakedQuad\\b",
+  "to": "net.minecraft.client.renderer.block.model.BakedQuad",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net/minecraft/client/renderer/block/dispatch/BlockStateModel\\b",
+  "to": "net/minecraft/client/resources/model/BakedModel",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.block\\.dispatch\\.BlockStateModel\\b",
+  "to": "net.minecraft.client.resources.model.BakedModel",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bBlockStateModel\\b",
+  "to": "BakedModel",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.block\\.dispatch\\.BlockModelRotation\\b",
+  "to": "net.minecraft.client.resources.model.BlockModelRotation",
+  "when": "<26.1"
+ },
+ {
+  "regex": "Minecraft\\.getInstance\\(\\)\\.getModelManager\\(\\)\\.getBlockStateModelSet\\(\\)\\.get\\(",
+  "to": "Minecraft.getInstance().getBlockRenderer().getBlockModel(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.block\\.BlockAndTintGetter\\b",
+  "to": "net.minecraft.world.level.BlockAndTintGetter",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bBlockAndLightGetter\\b",
+  "to": "BlockAndTintGetter",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes\\b",
+  "to": "net.minecraft.client.renderer.RenderType",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bRenderTypes\\.entityCutout\\(",
+  "to": "RenderType.entityCutoutNoCull(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bRenderTypes\\b",
+  "to": "RenderType",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\blevelExtractor\\b",
+  "to": "levelRenderer",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bEntityTypes\\b",
+  "to": "EntityType",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getDeltaTracker\\(\\)",
+  "to": "getTimer()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gameRenderer\\.mainCamera\\(\\)",
+  "to": "gameRenderer.getMainCamera()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getMainCamera\\(\\)\\.position\\(\\)",
+  "to": "getMainCamera().getPosition()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "camera\\.position\\(\\)",
+  "to": "camera.getPosition()",
+  "when": "<26.1",
+  "files": "^Puff\\.java$"
+ },
+ {
+  "regex": "camera\\.forwardVector\\(\\)",
+  "to": "camera.getLookVector()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getOverworldClockTime\\(\\)",
+  "to": "getDayTime()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "coldEnoughToSnow\\(pos, level\\.getSeaLevel\\(\\)\\)",
+  "to": "coldEnoughToSnow(pos)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\blevel\\.getPrecipitationAt\\((\\w+)\\)",
+  "to": "level.getBiome($1).value().getPrecipitationAt($1)",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "\\b(level|world)\\.getSkyDarken\\(\\)",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.skyDarken($1)",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "((?:level\\.getBlockState\\((?:[^()]|\\([^()]*\\))*\\))|\\b(?:front|at))\\.isSolidRender\\(\\)",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.solid($1)",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "\\bimage\\.setPixel\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.setPixel(image, ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bimg\\.setPixel\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.setPixel(img, ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bimage\\.getPixel\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.getPixel(image, ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "SoundEvents\\.(SNOW|GLASS|WOOL)\\.(break|place|hit|step|fall)Sound\\(\\)\\.orElseThrow\\(\\)\\.value\\(\\)",
+  "to": "SoundEvents.$1_$2",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "SoundEvents\\.SNOW_break\\b",
+  "to": "SoundEvents.SNOW_BREAK",
+  "when": "<26.1"
+ },
+ {
+  "regex": "SoundEvents\\.GLASS_break\\b",
+  "to": "SoundEvents.GLASS_BREAK",
+  "when": "<26.1"
+ },
+ {
+  "regex": "ParticleTypes\\.ITEM, ((?:net\\.minecraft\\.world\\.item\\.)?Items\\.SNOWBALL)\\)",
+  "to": "ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack($1))",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "\\bShelfBlock\\b",
+  "to": "net.minecraft.world.level.block.SignBlock",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bFlowerBedBlock\\b",
+  "to": "PinkPetalsBlock",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bVegetationBlock\\b",
+  "to": "net.minecraft.world.level.block.BushBlock",
+  "when": "<26.1"
+ },
+ {
+  "regex": "s\\.is\\(BlockTags\\.GRASS_BLOCKS\\)",
+  "to": "s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BlockTags\\.GRASS_BLOCKS\\b",
+  "to": "BlockTags.DIRT",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BlockTags\\.(MUD|MOSS_BLOCKS)\\b",
+  "to": "BlockTags.DIRT",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BlockTags\\.CANNOT_SUPPORT_SNOW_LAYER\\b",
+  "to": "BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BlockTags\\.SUPPORT_OVERRIDE_SNOW_LAYER\\b",
+  "to": "BlockTags.SNOW_LAYER_CAN_SURVIVE_ON",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\.getLightCoords\\b",
+  "to": ".getLightColor",
+  "when": "<26.1",
+  "files": "^ParticleLightMixin\\.java$"
+ },
+ {
+  "regex": "method = \"getLightCoords\"",
+  "to": "method = \"getLightColor(F)I\"",
+  "when": "<26.1",
+  "files": "^ParticleLightMixin\\.java$"
+ },
+ {
+  "regex": "if \\(!mc\\.gui\\.isHidden\\(\\)\\) mc\\.gui\\.toggle\\(\\);",
+  "to": "mc.options.hideGui = true;",
+  "when": "<26.1"
+ },
+ {
+  "regex": "if \\(mc\\.gui\\.isHidden\\(\\)\\) mc\\.gui\\.toggle\\(\\);",
+  "to": "mc.options.hideGui = false;",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\.run\\(mc -> mc\\.options\\.improvedTransparency\\(\\)\\.set\\(true\\)\\)",
+  "to": ".run(mc -> { mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FABULOUS); mc.levelRenderer.graphicsChanged(); })",
+  "when": "<26.1"
+ },
+ {
+  "regex": "mc\\.options\\.improvedTransparency\\(\\)\\.set\\(false\\);",
+  "to": "mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FANCY); mc.levelRenderer.graphicsChanged();",
+  "when": "<26.1"
+ },
+ {
+  "regex": "mc\\.resizeGui\\(\\)",
+  "to": "mc.resizeDisplay()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "tinted\\.getColor\\(\\) &",
+  "to": "tinted.getColor().getTextureDiffuseColor() &",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bimg\\.getPixel\\(",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.getPixel(img, ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "pass\\.camera\\.orientation\\b",
+  "to": "pass.camera.orientation()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "CrossCollisionBlock\\.PROPERTY_BY_DIRECTION\\b",
+  "to": "net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bLilyPadBlock\\b",
+  "to": "net.minecraft.world.level.block.WaterlilyBlock",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gamerule random_tick_speed\\b",
+  "to": "gamerule randomTickSpeed",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gamerule advance_time\\b",
+  "to": "gamerule doDaylightCycle",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gamerule advance_weather\\b",
+  "to": "gamerule doWeatherCycle",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gamerule send_command_feedback\\b",
+  "to": "gamerule sendCommandFeedback",
+  "when": "<26.1"
+ },
+ {
+  "regex": "gamerule spawn_mobs\\b",
+  "to": "gamerule doMobSpawning",
+  "when": "<26.1"
+ },
+ {
+  "regex": "0\\.8 (\\{Motion:\\[0\\.0d,0\\.07d,-0\\.7d\\]\\})",
+  "to": "1.6 $1",
+  "when": "<26.1",
+  "files": "^Scenarios\\.java$",
+  "groups": "1"
+ },
+ {"regex": "import com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer;", "to": "import io.github.profetgit.letitsnow.legacy.VertexConsumer;", "when": "<1.21", "files": "^(?!Meshing|SingleQuadParticle).*"},
+ {"regex": "com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer\\b", "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer", "when": "<1.21", "files": "^(NightSky|Aurora)\\.java$"},
+ {"regex": "draw\\.render\\(pose, out\\);", "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer wrapped = new io.github.profetgit.letitsnow.legacy.VertexConsumer(out); draw.render(pose, wrapped); wrapped.end();", "when": "<1.21", "files": "^SubmitNodeCollector\\.java$"},
+ {"regex": "ps\\.last\\(\\)\\.copy\\(\\)", "to": "io.github.profetgit.letitsnow.legacy.Legacy.copy(ps.last())", "when": "<1.21", "files": "^RenderPass\\.java$"},
+ {"regex": "(?:net\\.minecraft\\.resources\\.)?\\bResourceLocation\\.(?:fromNamespaceAndPath|withDefaultNamespace)\\(", "to": "new net.minecraft.resources.ResourceLocation(", "when": "<1.21"},
+ {"regex": "\\bMath\\.clamp\\(", "to": "net.minecraft.util.Mth.clamp(", "when": "<1.21"},
+ {"regex": "(?:mc\\.)?level\\.tickRateManager\\(\\)\\.runsNormally\\(\\)", "to": "true", "when": "<1.21"},
+ {"regex": "getTimer\\(\\)\\.getGameTimeDeltaPartialTick\\(false\\)", "to": "getFrameTime()", "when": "<1.21"},
+ {"regex": "!mc\\.isGameLoadFinished\\(\\)", "to": "mc.getOverlay() != null", "when": "<1.21", "files": "^SelfTest\\.java$"},
+ {"regex": "createWorldDimensions\\(\\), mc\\.screen\\)", "to": "createWorldDimensions())", "when": "<1.21", "files": "^TestCompat\\.java$"},
+ {"regex": "tinted\\.getColor\\(\\)\\.getTextureDiffuseColor\\(\\)", "to": "io.github.profetgit.letitsnow.legacy.Legacy.rgb(tinted.getColor().getTextureDiffuseColors())", "when": "<1.21"},
+ {"regex": "ParticleTypes\\.WHITE_SMOKE", "to": "ParticleTypes.POOF", "when": "<1.21"},
+ {"regex": "BlockModelRotation\\.X0_Y0, null, true\\)", "to": "BlockModelRotation.X0_Y0, null, true, new net.minecraft.resources.ResourceLocation(\"let_it_snow\", \"snow\"))", "when": "<1.21", "files": "^SnowCaps\\.java$"}
+]

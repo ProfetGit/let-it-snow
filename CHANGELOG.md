@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-13
+
+- Now for Minecraft 1.21.1 and 1.20.1 too (Fabric, NeoForge, Forge). On these the settings screen has no live previews and auroras do not tint the ground.
+
 ## 0.1.2 — 2026-12-12
 
 - Snow builds up much faster on the blocks you place (buttons, stairs, trapdoors, fences): about a minute in the open, sooner in a blizzard.

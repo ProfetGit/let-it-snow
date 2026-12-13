@@ -14,13 +14,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+//? if >=26.1 {
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+//?}
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+//? if >=26.1 {
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+//?}
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if >=26.1 {
 import net.minecraft.client.resources.model.ModelBaker;
+//?}
 import net.minecraft.client.resources.model.cuboid.CuboidFace;
+//? if >=26.1 {
 import net.minecraft.client.resources.model.cuboid.FaceBakery;
+//?}
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
@@ -59,6 +67,7 @@ import com.mojang.math.Quadrant;
  * is used. Client memory only: a block first seen has as much as the game's own snow beside it, none where that is bare.
  */
 public final class SnowCaps {
+//? if >=26.1 {
     private static final ModelBaker.Interner PLAIN = new ModelBaker.Interner() {
         @Override
         public Vector3fc vector(Vector3fc v) {
@@ -70,6 +79,7 @@ public final class SnowCaps {
             return m;
         }
     };
+//?}
     private static final Map<Key, Cap> CACHE = new ConcurrentHashMap<>();
     /** Per capped block; the mesher reads and adds, the client tick grows. */
     private static final Map<Long, Pile> PILES = new ConcurrentHashMap<>();
@@ -168,17 +178,12 @@ public final class SnowCaps {
         return SPLIT.computeIfAbsent(cap, k -> {
             List<BakedQuad> high = new ArrayList<>(), low = new ArrayList<>();
             for (BakedQuad q : m.quads())
-                if (Math.min(Math.min(q.position0().y(), q.position1().y()), Math.min(q.position2().y(), q.position3().y())) < 0.8f) low.add(q);
-                else high.add(new BakedQuad(down(q.position0()), down(q.position1()), down(q.position2()), down(q.position3()),
-                    q.packedUV0(), q.packedUV1(), q.packedUV2(), q.packedUV3(), q.direction(), q.materialInfo()));
+                if (Quads.minY(q) < 0.8f) low.add(q);
+                else high.add(Quads.moved(q, -1));
             // not the cap itself in the value: it is the weak key
-            return new Split(high.isEmpty() ? null : new Model(List.copyOf(high), m.particleMaterial(), m.materialFlags(), m.ao()),
-                low.isEmpty() ? null : new Model(List.copyOf(low), m.particleMaterial(), m.materialFlags(), m.ao()));
+            return new Split(high.isEmpty() ? null : new Model(List.copyOf(high), m.particle(), m.flags(), m.ao()),
+                low.isEmpty() ? null : new Model(List.copyOf(low), m.particle(), m.flags(), m.ao()));
         });
-    }
-
-    private static Vector3f down(Vector3fc v) {
-        return new Vector3f(v.x(), v.y() - 1, v.z());
     }
 
     /** Texels of snow on a cap of this phase. */
@@ -826,6 +831,7 @@ public final class SnowCaps {
         walk = null;
     }
 
+//? if >=26.1 {
     /** Two crossed sheets, seen from both sides, like the game's own grass. */
     public static BlockStateModel cross(TextureAtlasSprite sprite) {
         List<BakedQuad> q = new ArrayList<>();
@@ -840,6 +846,7 @@ public final class SnowCaps {
         }
         return new Model(List.copyOf(q), new Material.Baked(sprite, false), 0);
     }
+//?}
 
     /** The game's own snow, so a resource pack's snow shows on caps too. */
     public static TextureAtlasSprite snow() {
@@ -1199,10 +1206,18 @@ public final class SnowCaps {
 
     /** One face of a box (corners in texels), its texture turned by {@code turn}. */
     public static void face(List<BakedQuad> q, TextureAtlasSprite sprite, Transparency t, Vector3f from, Vector3f to, Direction d, CuboidFace.UVs uv, Quadrant turn) {
+//? if >=26.1 {
         BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(new Material.Baked(sprite, false), t, -1, null, 0);
         q.add(FaceBakery.bakeQuad(PLAIN, from, to, uv, turn, info, d, BlockModelRotation.IDENTITY, null));
+//?} else {
+/*        var side = new net.minecraft.client.renderer.block.model.BlockElementFace(null, -1, "",
+            new net.minecraft.client.renderer.block.model.BlockFaceUV(new float[] {uv.u0(), uv.v0(), uv.u1(), uv.v1()}, turn.degrees()));
+        q.add(new net.minecraft.client.renderer.block.model.FaceBakery().bakeQuad(from, to, side, sprite, d,
+            net.minecraft.client.resources.model.BlockModelRotation.X0_Y0, null, true));
+*///?}
     }
 
+//? if >=26.1 {
     record Model(List<BakedQuad> quads, Material.Baked particle, int flags, boolean ao) implements BlockStateModel, BlockStateModelPart {
         Model(List<BakedQuad> quads, Material.Baked particle, int flags) {
             this(quads, particle, flags, false);
@@ -1233,4 +1248,51 @@ public final class SnowCaps {
             return flags;
         }
     }
+//?} else {
+/*    public record Model(List<BakedQuad> quads, Material.Baked particle, int flags, boolean ao) implements BlockStateModel {
+        Model(List<BakedQuad> quads, Material.Baked particle, int flags) {
+            this(quads, particle, flags, false);
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(BlockState state, Direction cull, RandomSource random) {
+            return cull == null ? quads : List.of();
+        }
+
+        @Override
+        public boolean useAmbientOcclusion() {
+            return ao;
+        }
+
+        @Override
+        public boolean isGui3d() {
+            return false;
+        }
+
+        @Override
+        public boolean usesBlockLight() {
+            return false;
+        }
+
+        @Override
+        public boolean isCustomRenderer() {
+            return false;
+        }
+
+        @Override
+        public TextureAtlasSprite getParticleIcon() {
+            return particle.sprite();
+        }
+
+        @Override
+        public net.minecraft.client.renderer.block.model.ItemTransforms getTransforms() {
+            return net.minecraft.client.renderer.block.model.ItemTransforms.NO_TRANSFORMS;
+        }
+
+        @Override
+        public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
+            return net.minecraft.client.renderer.block.model.ItemOverrides.EMPTY;
+        }
+    }
+*///?}
 }

@@ -73,10 +73,16 @@ public abstract class SnowFillForgeMixin {
         }
     }
 }
-*///?} else {
+*///?} else if >=1.21 {
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(SectionCompiler.class)
 public abstract class SnowFillForgeMixin {}
-//?}
+//?} else {
+/*import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+
+@Mixin(Minecraft.class)
+public abstract class SnowFillForgeMixin {}
+*///?}

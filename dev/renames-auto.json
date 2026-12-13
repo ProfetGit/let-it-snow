@@ -1,0 +1,109 @@
+[
+ {
+  "regex": "net\\.minecraft\\.client\\.gui\\.screens\\.GenericMessageScreen\\b",
+  "to": "net.minecraft.client.gui.screens.GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "net.minecraft.client.gui.screens.GenericMessageScreen"
+ },
+ {
+  "regex": "\\bGenericMessageScreen\\b",
+  "to": "GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "GenericMessageScreen"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.chunk\\.RenderSectionRegion\\b",
+  "to": "net.minecraft.client.renderer.chunk.RenderChunkRegion",
+  "when": "<=1.21.4",
+  "name": "net.minecraft.client.renderer.chunk.RenderSectionRegion"
+ },
+ {
+  "regex": "\\bRenderSectionRegion\\b",
+  "to": "RenderChunkRegion",
+  "when": "<=1.21.4",
+  "name": "RenderSectionRegion"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.fog\\.FogRenderer\\b",
+  "to": "net.minecraft.client.renderer.FogRenderer",
+  "when": "<=1.21.4",
+  "name": "net.minecraft.client.renderer.fog.FogRenderer"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderType\\b",
+  "to": "net.minecraft.client.renderer.RenderType",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.client.renderer.rendertype.RenderType"
+ },
+ {
+  "regex": "net\\.minecraft\\.data\\.AtlasIds\\b",
+  "to": "net.minecraft.client.resources.model.AtlasIds",
+  "when": "=1.21.8",
+  "name": "net.minecraft.data.AtlasIds"
+ },
+ {
+  "regex": "net\\.minecraft\\.resources\\.Identifier\\b",
+  "to": "net.minecraft.resources.ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.resources.Identifier"
+ },
+ {
+  "regex": "\\bIdentifier\\b",
+  "to": "ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "Identifier"
+ },
+ {
+  "regex": "net\\.minecraft\\.server\\.level\\.ParticleStatus\\b",
+  "to": "net.minecraft.client.ParticleStatus",
+  "when": "<=1.21.1",
+  "name": "net.minecraft.server.level.ParticleStatus"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.animal\\.sheep\\.Sheep\\b",
+  "to": "net.minecraft.world.entity.animal.Sheep",
+  "when": "<=1.21.4",
+  "name": "net.minecraft.world.entity.animal.sheep.Sheep"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.projectile\\.throwableitemprojectile\\.Snowball\\b",
+  "to": "net.minecraft.world.entity.projectile.Snowball",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball"
+ },
+ {
+  "regex": "(?<=\\.|::)forwardVector\\b",
+  "to": "getLookVector",
+  "when": "<=1.21.8",
+  "name": "forwardVector",
+  "files": "^(?:Puff\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getAgeScale\\b",
+  "to": "getScale",
+  "when": "<=1.20.1",
+  "name": "getAgeScale",
+  "files": "^(?:Breath\\.java|SnowBacks\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getDefaultTexture\\b",
+  "to": "getDefaultSkin",
+  "when": "<=1.20.1",
+  "name": "getDefaultTexture",
+  "files": "^(?:WinterPreview\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getMaxSectionY\\b",
+  "to": "getMaxSection",
+  "when": "<=1.21.1",
+  "name": "getMaxSectionY",
+  "files": "^(?:WindowGlass\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getMinSectionY\\b",
+  "to": "getMinSection",
+  "when": "<=1.21.1",
+  "name": "getMinSectionY",
+  "files": "^(?:WindowGlass\\.java)$"
+ }
+]

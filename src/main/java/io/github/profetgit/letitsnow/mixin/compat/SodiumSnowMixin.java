@@ -34,9 +34,21 @@ public abstract class SodiumSnowMixin {
         return original.call(slice, x, y, z);
     }
 
+    //? if <26.1 {
+    /*// signs are drawn by their block entity, the snow on and around them by the mesher
+    @WrapOperation(method = "execute", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
+        target = "Lnet/minecraft/world/level/block/state/BlockState;getRenderShape()Lnet/minecraft/world/level/block/RenderShape;"))
+    private net.minecraft.world.level.block.RenderShape let_it_snow$signs(BlockState state, Operation<net.minecraft.world.level.block.RenderShape> original) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.SignBlock
+            ? net.minecraft.world.level.block.RenderShape.MODEL : original.call(state);
+    }
+    *///?}
+
     @WrapOperation(method = "execute", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
         target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/BlockRenderer;renderModel(Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)V"))
     private void let_it_snow$snow(BlockRenderer renderer, BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, Operation<Void> original) {
+        //? if <26.1
+        /*original = io.github.profetgit.letitsnow.snow.Quads.layered(original);*/
         if (let_it_snow$slice != null && io.github.profetgit.letitsnow.snow.Warmth.melted(pos, state)) {
             BlockPos here = pos.immutable();
             BlockState ground = io.github.profetgit.letitsnow.snow.Warmth.thawed(((BlockGetter) let_it_snow$slice).getBlockState(here.below()));

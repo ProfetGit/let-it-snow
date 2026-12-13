@@ -20,7 +20,15 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+//? if >=26.1 {
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+//?} else {
+/*import io.github.profetgit.letitsnow.legacy.LivingEntityRenderState;
+import io.github.profetgit.letitsnow.mixin.AgeableListModelAccessor;
+import java.util.Arrays;
+import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.HierarchicalModel;
+*///?}
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -463,8 +471,13 @@ public final class Splats {
     }
 
     /** In the model's own space, once per animal drawn. */
+//? if >=26.1 {
     public static <S extends LivingEntityRenderState> void draw(EntityModel<? super S> model, S state, PoseStack ps,
                                                                  SubmitNodeCollector collector) {
+//?} else {
+/*    public static <T extends LivingEntity> void draw(EntityModel<T> entityModel, LivingEntityRenderState state, PoseStack ps,
+                                                     SubmitNodeCollector collector) {
+*///?}
         if (BODIES.isEmpty() || !on() || state.isInvisible) return;
         LivingEntity e = DRAWN.get(state);
         if (e == null) return;
@@ -472,7 +485,13 @@ public final class Splats {
         for (Body b : BODIES)
             if (b.entity == e.getId()) (mine == null ? mine = new ArrayList<>() : mine).add(b);
         if (mine == null) return;
+//? if >=26.1 {
         model.setupAnim(state);
+//?} else {
+/*        // already posed by the renderer
+        ModelRoot model = ModelRoot.of(entityModel);
+        if (model == null) return;
+*///?}
         for (Body b : mine) {
             if (b.part == null && !place(model.root(), state, ps, b)) continue;
             draw(model.root(), ps, collector, state.lightCoords, e, b);
@@ -485,12 +504,38 @@ public final class Splats {
         Vector3f origin = new Vector3f((float) (state.x + b.from.x - cam.x), (float) (state.y + b.from.y - cam.y),
             (float) (state.z + b.from.z - cam.z));
         Vector3f dir = new Vector3f((float) b.dir.x, (float) b.dir.y, (float) b.dir.z);
-        if (aim(root, ps, origin, dir, b)) return true;
+        if (aim(root, ps, seen(origin), seen(dir), b)) return true;
         // the hit box is wider than the body: aim the same ball at its middle
         double height = Math.clamp(b.from.y, state.boundingBoxHeight * 0.25, state.boundingBoxHeight * 0.75);
         Vector3f middle = new Vector3f((float) (state.x - cam.x), (float) (state.y + height - cam.y), (float) (state.z - cam.z));
-        return aim(root, ps, origin, middle.sub(origin).normalize(), b);
+        return aim(root, ps, origin, seen(middle).sub(origin).normalize(), b);
     }
+
+//? if >=1.21 {
+    // the pose stack's space is the world's, seen from the camera
+    private static Vector3f seen(Vector3f v) {
+        return v;
+    }
+
+    private static float height(Vector3f v) {
+        return v.y;
+    }
+//?} else {
+/*    // before 1.21 the pose stack holds the camera's turn as well
+    private static org.joml.Quaternionf view() {
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        return new org.joml.Quaternionf().rotationX(camera.getXRot() * (float) (Math.PI / 180))
+            .rotateY((camera.getYRot() + 180) * (float) (Math.PI / 180));
+    }
+
+    private static Vector3f seen(Vector3f v) {
+        return view().transform(v);
+    }
+
+    private static float height(Vector3f v) {
+        return view().conjugate().transform(v).y;
+    }
+*///?}
 
     private static boolean aim(ModelPart root, PoseStack ps, Vector3f origin, Vector3f dir, Body b) {
         return aim(root, ps, origin, dir, b, 4) || aim(root, ps, origin, dir, b, 0);
@@ -540,8 +585,8 @@ public final class Splats {
             b.side = side;
             // the picture's "down" is the face's tangent that points most nearly down in the world
             int first = (axis + 1) % 3, second = (axis + 2) % 3;
-            float y1 = pose.pose().transformDirection(unit(first)).normalize().y;
-            float y2 = pose.pose().transformDirection(unit(second)).normalize().y;
+            float y1 = height(pose.pose().transformDirection(unit(first)).normalize());
+            float y2 = height(pose.pose().transformDirection(unit(second)).normalize());
             b.va = Math.abs(y1) > Math.abs(y2) ? first : second;
             b.ua = b.va == first ? second : first;
             b.vs = (b.va == first ? y1 : y2) > 0 ? -1 : 1;
@@ -560,6 +605,7 @@ public final class Splats {
         return hi - lo <= half * 2 ? (lo + hi) / 2 : Math.clamp(Math.round(at - lo) + lo, lo + half, hi - half);
     }
 
+//? if >=26.1 {
     /** The box as drawn, in model pixels: a coat or an outer skin layer is puffed out beyond the cube's own numbers. */
     private static void bounds(ModelPart.Cube cube, float[] lo, float[] hi) {
         java.util.Arrays.fill(lo, Float.MAX_VALUE);
@@ -573,6 +619,127 @@ public final class Splats {
                 }
             }
     }
+//?} else if >=1.21 {
+/*    // The box as drawn, in model pixels: the vertex data is private here, so the cube draws itself into a tape measure.
+    private static void bounds(ModelPart.Cube cube, float[] lo, float[] hi) {
+        Arrays.fill(lo, Float.MAX_VALUE);
+        Arrays.fill(hi, -Float.MAX_VALUE);
+        cube.compile(new PoseStack().last(), new VertexConsumer() {
+            private void at(float x, float y, float z) {
+                float[] p = {x * 16, y * 16, z * 16};
+                for (int a = 0; a < 3; a++) {
+                    lo[a] = Math.min(lo[a], p[a]);
+                    hi[a] = Math.max(hi[a], p[a]);
+                }
+            }
+
+            @Override
+            public VertexConsumer addVertex(float x, float y, float z) {
+                at(x, y, z);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setColor(int r, int g, int b, int a) {
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setUv(float u, float v) {
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setUv1(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setUv2(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setNormal(float x, float y, float z) {
+                return this;
+            }
+        }, 0, 0, -1);
+    }
+
+*///?} else {
+/*    private static void bounds(ModelPart.Cube cube, float[] lo, float[] hi) {
+        Arrays.fill(lo, Float.MAX_VALUE);
+        Arrays.fill(hi, -Float.MAX_VALUE);
+        cube.compile(new PoseStack().last(), new com.mojang.blaze3d.vertex.VertexConsumer() {
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer vertex(double x, double y, double z) {
+                float[] p = {(float) x * 16, (float) y * 16, (float) z * 16};
+                for (int a = 0; a < 3; a++) {
+                    lo[a] = Math.min(lo[a], p[a]);
+                    hi[a] = Math.max(hi[a], p[a]);
+                }
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer color(int r, int g, int b, int a) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer uv(float u, float v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer overlayCoords(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer uv2(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer normal(float x, float y, float z) {
+                return this;
+            }
+
+            @Override
+            public void endVertex() {
+            }
+
+            @Override
+            public void defaultColor(int r, int g, int b, int a) {
+            }
+
+            @Override
+            public void unsetDefaultColor() {
+            }
+        }, 0, 0, 1f, 1f, 1f, 1f);
+    }
+*///?}
+
+//? if <26.1 {
+/*    private record ModelRoot(ModelPart root) {
+        static ModelRoot of(EntityModel<?> model) {
+            if (model instanceof HierarchicalModel<?> h) return new ModelRoot(h.root());
+            // babies are drawn scaled: no splats on them
+            if (!(model instanceof AgeableListModel<?> a) || model.young) return null;
+            Map<String, ModelPart> parts = new HashMap<>();
+            int n = 0;
+            AgeableListModelAccessor access = (AgeableListModelAccessor) a;
+            for (ModelPart p : access.let_it_snow$head()) parts.put("h" + n++, p);
+            for (ModelPart p : access.let_it_snow$body()) parts.put("b" + n++, p);
+            return new ModelRoot(new ModelPart(List.of(), parts));
+        }
+
+        public ModelPart root() {
+            return root;
+        }
+    }
+*///?}
 
     private static Vector3f unit(int axis) {
         return new Vector3f(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);

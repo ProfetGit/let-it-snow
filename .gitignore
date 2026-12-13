@@ -15,3 +15,6 @@ dev/preview/out/
 # rendered again by the scripts beside them
 dev/icon/frames/
 dev/icon/out/
+forge-*/build/
+forge-*/run/
+forge-*/.gradle/

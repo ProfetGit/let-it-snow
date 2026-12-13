@@ -1,5 +1,6 @@
 package io.github.profetgit.letitsnow.mixin;
 
+//? if >=26.1 {
 import io.github.profetgit.letitsnow.sky.Aurora;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
@@ -22,3 +23,11 @@ public abstract class AuroraLightMixin {
         state.skyLightColor = new Vector3f(state.skyLightColor).add(c[0] * s, c[1] * s, c[2] * s);
     }
 }
+//?} else {
+/*import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+
+// no counterpart before 26.1
+@Mixin(Minecraft.class)
+public abstract class AuroraLightMixin {}
+*///?}
