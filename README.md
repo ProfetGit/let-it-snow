@@ -1,5 +1,7 @@
 ![Let it snow!](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/banner.webp)
 
+![Fabric, NeoForge and Forge. Minecraft 26.4, 1.21.1 and 1.20.1.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/tags-2e4efdbd.webp)
+
 ![Winter all around: new snowfall and northern lights.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/hero-house.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/desc/title-features.webp)
@@ -10,7 +12,9 @@
 
 ![Snowy windows, icicles, and footprints in the snow.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/details.webp)
 
-![Icicles. Snow around fences and plants. Snowy windows.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/also.webp)
+![Snow on blocks. Snow around fences and plants. Snowy animals.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/also-2174d3a0.webp)
+
+![Footprints. Kicked-up snow. Snowball splats.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/walk.webp)
 
 ![Cold breath that fogs glass. Snowy hush. A deeper night sky.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/feel.webp)
 
