@@ -1,6 +1,6 @@
 ![Let it snow!](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/banner.webp)
 
-![Fabric, NeoForge and Forge. Minecraft 26.4, 1.21.1 and 1.20.1.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/tags-2e4efdbd.webp)
+![Fabric, NeoForge and Forge. Minecraft 26.4, 26.3, 1.21.1 and 1.20.1.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/tags-9b62e60a.webp)
 
 ![Winter all around: new snowfall and northern lights.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/hero-house.webp)
 
@@ -22,7 +22,7 @@
 
 ![The settings screen: switch anything off, with live previews.](https://raw.githubusercontent.com/ProfetGit/let-it-snow/main/docs/page/settings.webp)
 
-**Install:** put the jar in the **mods** folder. On Fabric you also need [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Fabric, NeoForge and Forge, Minecraft 26.4, 1.21.1 and 1.20.1 (beta). On 1.21.1 and 1.20.1 the settings screen has no live previews and the northern lights do not tint the land.
+**Install:** put the jar in the **mods** folder. On Fabric you also need [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Fabric, NeoForge and Forge, Minecraft 26.4, 26.3, 1.21.1 and 1.20.1 (beta). On 1.21.1 and 1.20.1 the settings screen has no live previews and the northern lights do not tint the land.
 
 Client side only.
 
