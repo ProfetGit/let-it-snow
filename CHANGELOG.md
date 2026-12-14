@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 — 2026-12-14
+
+- Now for Minecraft 26.3 too (Fabric, NeoForge, Forge).
+
 ## 0.1.3 — 2026-12-13
 
 - Now for Minecraft 1.21.1 and 1.20.1 too (Fabric, NeoForge, Forge). On these the settings screen has no live previews and auroras do not tint the ground.

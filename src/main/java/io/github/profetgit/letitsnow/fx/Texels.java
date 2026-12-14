@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 //?}
 import net.minecraft.client.renderer.rendertype.RenderType;
 //? if >=26.1 {
+//?}
+//? if >=26.4 {
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 //?} else {
@@ -36,7 +38,7 @@ public final class Texels {
         return whiteId = id;
     }
 
-//? if >=26.1 {
+//? if >=26.4 {
     private static final Map<Identifier, TextureResources> MADE = new HashMap<>();
 
     /** Uploads an image made in code and takes it over: nearest, repeating. Registering an id again frees the old one. */
@@ -48,6 +50,13 @@ public final class Texels {
         if (old != null) old.close();
     }
 
+//?} else if >=26.1 {
+/*    public static void register(Identifier id, NativeImage image) {
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+    }
+*///?}
+
+//? if >=26.1 {
     /**
      * Draws see-through geometry after the water. Drawn before it (where plain custom geometry goes), a type that writes
      * depth cuts the water out behind even its faintest pixel and shows the bed, and one that writes none is painted over

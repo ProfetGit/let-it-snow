@@ -362,17 +362,133 @@
   "files": "^Scenarios\\.java$",
   "groups": "1"
  },
- {"regex": "import com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer;", "to": "import io.github.profetgit.letitsnow.legacy.VertexConsumer;", "when": "<1.21", "files": "^(?!Meshing|SingleQuadParticle).*"},
- {"regex": "com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer\\b", "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer", "when": "<1.21", "files": "^(NightSky|Aurora)\\.java$"},
- {"regex": "draw\\.render\\(pose, out\\);", "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer wrapped = new io.github.profetgit.letitsnow.legacy.VertexConsumer(out); draw.render(pose, wrapped); wrapped.end();", "when": "<1.21", "files": "^SubmitNodeCollector\\.java$"},
- {"regex": "ps\\.last\\(\\)\\.copy\\(\\)", "to": "io.github.profetgit.letitsnow.legacy.Legacy.copy(ps.last())", "when": "<1.21", "files": "^RenderPass\\.java$"},
- {"regex": "(?:net\\.minecraft\\.resources\\.)?\\bResourceLocation\\.(?:fromNamespaceAndPath|withDefaultNamespace)\\(", "to": "new net.minecraft.resources.ResourceLocation(", "when": "<1.21"},
- {"regex": "\\bMath\\.clamp\\(", "to": "net.minecraft.util.Mth.clamp(", "when": "<1.21"},
- {"regex": "(?:mc\\.)?level\\.tickRateManager\\(\\)\\.runsNormally\\(\\)", "to": "true", "when": "<1.21"},
- {"regex": "getTimer\\(\\)\\.getGameTimeDeltaPartialTick\\(false\\)", "to": "getFrameTime()", "when": "<1.21"},
- {"regex": "!mc\\.isGameLoadFinished\\(\\)", "to": "mc.getOverlay() != null", "when": "<1.21", "files": "^SelfTest\\.java$"},
- {"regex": "createWorldDimensions\\(\\), mc\\.screen\\)", "to": "createWorldDimensions())", "when": "<1.21", "files": "^TestCompat\\.java$"},
- {"regex": "tinted\\.getColor\\(\\)\\.getTextureDiffuseColor\\(\\)", "to": "io.github.profetgit.letitsnow.legacy.Legacy.rgb(tinted.getColor().getTextureDiffuseColors())", "when": "<1.21"},
- {"regex": "ParticleTypes\\.WHITE_SMOKE", "to": "ParticleTypes.POOF", "when": "<1.21"},
- {"regex": "BlockModelRotation\\.X0_Y0, null, true\\)", "to": "BlockModelRotation.X0_Y0, null, true, new net.minecraft.resources.ResourceLocation(\"let_it_snow\", \"snow\"))", "when": "<1.21", "files": "^SnowCaps\\.java$"}
+ {
+  "regex": "import com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer;",
+  "to": "import io.github.profetgit.letitsnow.legacy.VertexConsumer;",
+  "when": "<1.21",
+  "files": "^(?!Meshing|SingleQuadParticle).*"
+ },
+ {
+  "regex": "com\\.mojang\\.blaze3d\\.vertex\\.VertexConsumer\\b",
+  "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer",
+  "when": "<1.21",
+  "files": "^(NightSky|Aurora)\\.java$"
+ },
+ {
+  "regex": "draw\\.render\\(pose, out\\);",
+  "to": "io.github.profetgit.letitsnow.legacy.VertexConsumer wrapped = new io.github.profetgit.letitsnow.legacy.VertexConsumer(out); draw.render(pose, wrapped); wrapped.end();",
+  "when": "<1.21",
+  "files": "^SubmitNodeCollector\\.java$"
+ },
+ {
+  "regex": "ps\\.last\\(\\)\\.copy\\(\\)",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.copy(ps.last())",
+  "when": "<1.21",
+  "files": "^RenderPass\\.java$"
+ },
+ {
+  "regex": "(?:net\\.minecraft\\.resources\\.)?\\bResourceLocation\\.(?:fromNamespaceAndPath|withDefaultNamespace)\\(",
+  "to": "new net.minecraft.resources.ResourceLocation(",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bMath\\.clamp\\(",
+  "to": "net.minecraft.util.Mth.clamp(",
+  "when": "<1.21"
+ },
+ {
+  "regex": "(?:mc\\.)?level\\.tickRateManager\\(\\)\\.runsNormally\\(\\)",
+  "to": "true",
+  "when": "<1.21"
+ },
+ {
+  "regex": "getTimer\\(\\)\\.getGameTimeDeltaPartialTick\\(false\\)",
+  "to": "getFrameTime()",
+  "when": "<1.21"
+ },
+ {
+  "regex": "!mc\\.isGameLoadFinished\\(\\)",
+  "to": "mc.getOverlay() != null",
+  "when": "<1.21",
+  "files": "^SelfTest\\.java$"
+ },
+ {
+  "regex": "createWorldDimensions\\(\\), mc\\.screen\\)",
+  "to": "createWorldDimensions())",
+  "when": "<1.21",
+  "files": "^TestCompat\\.java$"
+ },
+ {
+  "regex": "tinted\\.getColor\\(\\)\\.getTextureDiffuseColor\\(\\)",
+  "to": "io.github.profetgit.letitsnow.legacy.Legacy.rgb(tinted.getColor().getTextureDiffuseColors())",
+  "when": "<1.21"
+ },
+ {
+  "regex": "ParticleTypes\\.WHITE_SMOKE",
+  "to": "ParticleTypes.POOF",
+  "when": "<1.21"
+ },
+ {
+  "regex": "BlockModelRotation\\.X0_Y0, null, true\\)",
+  "to": "BlockModelRotation.X0_Y0, null, true, new net.minecraft.resources.ResourceLocation(\"let_it_snow\", \"snow\"))",
+  "when": "<1.21",
+  "files": "^SnowCaps\\.java$"
+ },
+ {
+  "regex": "com\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline\\b",
+  "to": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+  "when": "=26.3"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.pipeline\\.RenderPipelines",
+  "to": "net.minecraft.client.renderer.RenderPipelines",
+  "when": "=26.3"
+ },
+ {
+  "regex": "import net\\.minecraft\\.client\\.gui\\.GuiPipeline;",
+  "to": "",
+  "when": "=26.3"
+ },
+ {
+  "regex": "(?:net\\.minecraft\\.client\\.gui\\.)?\\bGuiPipeline\\.TEXTURED",
+  "to": "net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED",
+  "when": "=26.3"
+ },
+ {
+  "regex": ", pass\\.activeSubpass\\(\\)",
+  "to": "",
+  "when": "=26.3"
+ },
+ {
+  "regex": "SingleQuadParticle\\.Layer\\.TRANSLUCENT\\.pipelineProvider\\(\\)",
+  "to": "net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE, net.minecraft.client.renderer.RenderPipelines.OIT_PARTICLE",
+  "when": "=26.3"
+ },
+ {
+  "regex": "(?:net\\.minecraft\\.sounds\\.)?SoundEvents\\.(SNOW|GLASS)\\.breakSound\\(\\)\\.orElseThrow\\(\\)\\.value\\(\\)",
+  "to": "net.minecraft.world.level.block.SoundType.$1.getBreakSound()",
+  "when": "=26.3",
+  "groups": "1"
+ },
+ {
+  "regex": "tinted\\.getColor\\(\\) &",
+  "to": "tinted.getColor().getTextureDiffuseColor() &",
+  "when": "=26.3"
+ },
+ {
+  "regex": "camera\\.getFogType\\(\\)",
+  "to": "camera.getFluidInCamera()",
+  "when": "=26.3"
+ },
+ {
+  "regex": "RenderSetup\\.builder\\((io\\.github\\.profetgit\\.letitsnow\\.fx\\.Oit\\.of\\(.*?\\))\\)",
+  "to": "RenderSetup.builder(pipeline).setOitPipelines($1)",
+  "when": "=26.3",
+  "groups": "1"
+ },
+ {
+  "regex": "Oit\\.of\\(\"aurora\", snippet, pipeline, true\\)",
+  "to": "Oit.of(\"aurora\", snippet, true)",
+  "when": "=26.3"
+ }
 ]

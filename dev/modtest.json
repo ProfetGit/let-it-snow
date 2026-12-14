@@ -118,6 +118,30 @@
       ],
       "jobs": [
         {
+          "mc": "26.3",
+          "loader": "fabric",
+          "vars": {
+            "scene": [
+              "smoke",
+              "icicles",
+              "snowbacks",
+              "snowfall",
+              "sky",
+              "auroraland"
+            ]
+          }
+        },
+        {
+          "mc": "26.3",
+          "loader": [
+            "neoforge",
+            "forge"
+          ],
+          "vars": {
+            "scene": "smoke"
+          }
+        },
+        {
           "mc": "26.4",
           "loader": "fabric",
           "vars": {

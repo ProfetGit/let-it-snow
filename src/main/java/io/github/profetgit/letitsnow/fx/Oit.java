@@ -1,6 +1,6 @@
 package io.github.profetgit.letitsnow.fx;
 
-//? if >=26.1 {
+//? if >=26.4 {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import io.github.profetgit.letitsnow.LetItSnow;
 import java.util.EnumMap;
@@ -39,4 +39,29 @@ public final class Oit {
         return stage -> stage == null ? plain : variants.get(stage);
     }
 }
-//?}
+//?} else if >=26.1 {
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import io.github.profetgit.letitsnow.LetItSnow;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+
+// The "improved transparency" variants of one of our own pipelines. A render type without them makes the game throw
+// ("does not have OIT pipelines set up") on the first frame it draws while that video setting is on.
+public final class Oit {
+    private Oit() {}
+
+    // @param base the pipeline's settings WITHOUT a colour target: snippets merge "first one set wins", so a blend in
+// the base clashes with the variants' own targets ("Blend functions must currently be the same")
+// @param additive glow that adds light (lightning blend)
+// @return null when the game refuses them; the render type then works with the setting off, as before
+    public static OitPipelineSet of(String name, RenderPipeline.Snippet base, boolean additive) {
+        try {
+            RenderPipeline.Builder builder = RenderPipeline.builder(base);
+            if (additive) builder.withShaderDefine("OIT_ADDITIVE");
+            return OitPipelineSet.builder("let_it_snow_" + name, builder).build();
+        } catch (RuntimeException e) {
+            LetItSnow.LOG.warn("Let it snow: no improved-transparency pipelines for {} ({})", name, e.toString());
+            return null;
+        }
+    }
+}
+*///?}

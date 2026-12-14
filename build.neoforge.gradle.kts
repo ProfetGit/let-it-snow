@@ -74,3 +74,9 @@ tasks.test {
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
+
+// 26.3 renamed a few things 26.4 has (dev/renames.json)
+if (mc == "26.3") {
+    extra["mcVersion"] = mc
+    apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
+}
