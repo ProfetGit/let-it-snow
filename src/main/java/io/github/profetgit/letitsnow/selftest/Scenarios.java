@@ -72,9 +72,21 @@ final class Scenarios {
         if (only.contains("aurorastyles")) auroraStyles(s);
         if (only.contains("warmth")) warmth(s);
         if (only.contains("kick")) kick(s);
+        if (only.equals("all") || only.contains("worldtop")) worldTop(s);
+        if (only.contains("modmenu")) modMenu(s);
         // needs a 1920x1080 window: only when named
         if (only.contains("ui")) UiScenes.ui(s);
         return s;
+    }
+
+    /** A window just under the build limit, so the window scan reaches past the top of the world. */
+    private static void worldTop(Script s) {
+        s.server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "fill -1 316 2 1 318 2 minecraft:glass");
+            cmd(srv, "tp @p 0.5 316 -3.5 0 0");
+        }).waitTicks(100)
+            .check("alive at the top of the world", mc -> mc.player.getY() > 315 ? null : "y " + mc.player.getY());
     }
 
     private static void hush(Script s) {
@@ -362,6 +374,22 @@ final class Scenarios {
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())
             .waitTicks(10);
+    }
+
+    private static void modMenu(Script s) {
+        s.run(mc -> {
+            try {
+                for (java.lang.reflect.Method m : Class.forName("com.terraformersmc.modmenu.ModMenu").getMethods()) {
+                    if (m.getName().equals("getConfigScreen")) mc.gui.setScreen((net.minecraft.client.gui.screens.Screen) m.invoke(null, "let_it_snow", null));
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }).waitTicks(20)
+            .check("Mod Menu opens the settings", mc -> mc.gui.screen() instanceof io.github.profetgit.profetsettings.ProfetSettingsScreen ? null : "screen " + mc.gui.screen())
+            .capture("modmenu", 1)
+            .until("modmenu frame written", 200, mc -> !SelfTest.capturing())
+            .run(mc -> mc.gui.setScreen(null));
     }
 
     private static void icicles(Script s) {

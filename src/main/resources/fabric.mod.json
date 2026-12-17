@@ -16,6 +16,9 @@
   "entrypoints": {
     "client": [
       "io.github.profetgit.letitsnow.client.LetItSnowClient"
+    ],
+    "modmenu": [
+      "io.github.profetgit.letitsnow.platform.fabric.ModMenuEntry"
     ]
   },
   "mixins": [

@@ -217,12 +217,13 @@ public final class WindowGlass {
     private static void scan(ClientLevel level, int sx, int sy, int sz) {
         long key = SectionPos.asLong(sx, sy, sz);
         List<Face> old = SECTIONS.remove(key);
-        if (sy < level.getMinSectionY() || sy > level.getMaxSectionY()) return;
+        int index = level.getSectionIndexFromSectionY(sy);
+        if (index < 0 || index >= level.getSectionsCount()) return;
         LevelChunk chunk = level.getChunkSource().getChunkNow(sx, sz);
         if (chunk == null) return;
         List<Face> out = new ArrayList<>();
         SECTIONS.put(key, out);
-        LevelChunkSection sec = chunk.getSection(level.getSectionIndexFromSectionY(sy));
+        LevelChunkSection sec = chunk.getSection(index);
         if (sec.hasOnlyAir() || !sec.maybeHas(WindowGlass::glass)) return;
         Map<Long, Face> before = new HashMap<>();
         if (old != null) for (Face f : old) before.put(BlockPos.asLong(f.x, f.y, f.z) * 8 + f.dir.ordinal(), f);

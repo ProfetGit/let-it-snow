@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 — 2026-12-17
+
+- Fixed a crash near the top of the world on 1.21.1 and 1.20.1.
+- The settings can now also be opened from the mods list: with Mod Menu on Fabric, and the Config button on NeoForge and Forge.
+
 ## 0.1.4 — 2026-12-14
 
 - Now for Minecraft 26.3 too (Fabric, NeoForge, Forge).
