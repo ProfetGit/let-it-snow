@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 — 2026-12-21
+
+- Cozy snowfall is much lighter on the game: it no longer re-checks thousands of spots every frame, so the frame rate holds up better in snowfall and blizzards, especially next to mods that slow those checks down. The snow looks the same.
+
 ## 0.1.5 — 2026-12-17
 
 - Fixed a crash near the top of the world on 1.21.1 and 1.20.1.

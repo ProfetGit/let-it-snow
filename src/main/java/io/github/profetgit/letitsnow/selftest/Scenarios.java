@@ -67,6 +67,7 @@ final class Scenarios {
         if (only.equals("all") || only.contains("fog") && !only.contains("fogclip")) fog(s);
         if (only.contains("fogclip")) fogClip(s);
         if (only.contains("snowfall")) snowfall(s);
+        if (only.contains("snowcost")) snowCost(s);
         if (only.contains("auroraland")) auroraLand(s);
         if (only.contains("iceflakes")) iceFlakes(s);
         if (only.contains("aurorastyles")) auroraStyles(s);
@@ -172,26 +173,7 @@ final class Scenarios {
 
     /** A cabin at dusk in the snowfall; the first capture is vanilla's, the second the mod's. */
     private static void snowfall(Script s) {
-        s.server(srv -> {
-            cmd(srv, "gamemode spectator @p");
-            cmd(srv, "kill @e[type=!player]");
-            cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
-            cmd(srv, "fill -14 " + (Y - 1) + " -14 14 " + (Y - 1) + " 20 minecraft:snow_block");
-            cmd(srv, "fill -14 " + Y + " -14 14 " + (Y + 8) + " 20 minecraft:air");
-            cmd(srv, "fill -3 " + Y + " 6 3 " + (Y + 3) + " 11 minecraft:spruce_planks hollow");
-            cmd(srv, "fill -4 " + (Y + 4) + " 5 4 " + (Y + 4) + " 12 minecraft:spruce_slab");
-            cmd(srv, "fill -2 " + (Y + 1) + " 6 -1 " + (Y + 2) + " 6 minecraft:glass");
-            cmd(srv, "fill 1 " + Y + " 6 1 " + (Y + 1) + " 6 minecraft:air");
-            cmd(srv, "setblock 0 " + (Y + 2) + " 9 minecraft:lantern[hanging=false]");
-            cmd(srv, "setblock 0 " + (Y + 1) + " 9 minecraft:spruce_fence");
-            cmd(srv, "setblock 3 " + Y + " 3 minecraft:spruce_fence");
-            cmd(srv, "setblock 3 " + (Y + 1) + " 3 minecraft:lantern");
-            cmd(srv, "setblock -7 " + Y + " 10 minecraft:spruce_log");
-            cmd(srv, "fill -9 " + (Y + 1) + " 8 -5 " + (Y + 3) + " 12 minecraft:spruce_leaves[persistent=true]");
-            cmd(srv, "time set 13000");
-            cmd(srv, "weather rain");
-            cmd(srv, "tp @p 0.5 " + (Y + 0.6) + " -4.5 0 -4");
-        }).waitTicks(200)
+        s.server(Scenarios::cabin).waitTicks(200)
             .run(mc -> {
                 Config.get().snowfall = false;
                 mc.gui.hud.getChat().clearMessages(true);
@@ -204,6 +186,59 @@ final class Scenarios {
             .capture("snow_storm", 180).until("storm frames", 3000, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
             .check("blizzard in thunder", mc -> Blizzard.level() > 0.7f ? null : "level " + Blizzard.level())
             .server(srv -> cmd(srv, "weather clear"));
+    }
+
+    private static void cabin(MinecraftServer srv) {
+        cmd(srv, "gamemode spectator @p");
+        cmd(srv, "kill @e[type=!player]");
+        cmd(srv, "fillbiome -16 " + (Y - 4) + " -16 16 " + (Y + 20) + " 16 minecraft:snowy_plains");
+        cmd(srv, "fill -14 " + (Y - 1) + " -14 14 " + (Y - 1) + " 20 minecraft:snow_block");
+        cmd(srv, "fill -14 " + Y + " -14 14 " + (Y + 8) + " 20 minecraft:air");
+        cmd(srv, "fill -3 " + Y + " 6 3 " + (Y + 3) + " 11 minecraft:spruce_planks hollow");
+        cmd(srv, "fill -4 " + (Y + 4) + " 5 4 " + (Y + 4) + " 12 minecraft:spruce_slab");
+        cmd(srv, "fill -2 " + (Y + 1) + " 6 -1 " + (Y + 2) + " 6 minecraft:glass");
+        cmd(srv, "fill 1 " + Y + " 6 1 " + (Y + 1) + " 6 minecraft:air");
+        cmd(srv, "setblock 0 " + (Y + 2) + " 9 minecraft:lantern[hanging=false]");
+        cmd(srv, "setblock 0 " + (Y + 1) + " 9 minecraft:spruce_fence");
+        cmd(srv, "setblock 3 " + Y + " 3 minecraft:spruce_fence");
+        cmd(srv, "setblock 3 " + (Y + 1) + " 3 minecraft:lantern");
+        cmd(srv, "setblock -7 " + Y + " 10 minecraft:spruce_log");
+        cmd(srv, "fill -9 " + (Y + 1) + " 8 -5 " + (Y + 3) + " 12 minecraft:spruce_leaves[persistent=true]");
+        cmd(srv, "time set 13000");
+        cmd(srv, "weather rain");
+        cmd(srv, "tp @p 0.5 " + (Y + 0.6) + " -4.5 0 -4");
+    }
+
+    /** What the snowfall costs a frame: ms in submit, world lookups, frame gap; snowfall off against on, in rain and thunder. */
+    private static void snowCost(Script s) {
+        s.server(Scenarios::cabin).waitTicks(200);
+        measure(s, "rain off", false);
+        measure(s, "rain on", true);
+        s.server(srv -> cmd(srv, "weather thunder")).waitTicks(240);
+        measure(s, "thunder off", false);
+        measure(s, "thunder on", true);
+        s.check("submit cost", mc -> perFrame[0] < 2.5 && perFrame[1] < 4.5 ? null : "rain " + perFrame[0] + " ms, thunder " + perFrame[1] + " ms")
+            .server(srv -> cmd(srv, "weather clear"));
+    }
+
+    private static final double[] perFrame = new double[2];
+
+    private static void measure(Script s, String name, boolean on) {
+        s.run(mc -> {
+            Config.get().snowfall = on;
+            Snowfall.nanos = Snowfall.frames = Snowfall.lookups = 0;
+            SelfTest.meter = new java.util.ArrayList<>();
+        }).until(name + " frames", 3000, mc -> SelfTest.meter.size() >= 200)
+            .run(mc -> {
+                java.util.List<Float> gaps = SelfTest.meter;
+                SelfTest.meter = null;
+                double gap = gaps.stream().mapToDouble(Float::doubleValue).average().orElse(0);
+                long f = Math.max(1, Snowfall.frames);
+                double ms = Snowfall.nanos / 1e6 / f;
+                if (on) perFrame[name.startsWith("rain") ? 0 : 1] = ms;
+                SelfTest.record("snowcost " + name, true, String.format("submit %.3f ms, lookups/frame %d, frame %.2f ms, drawn %d, submitted %d",
+                    ms, Snowfall.lookups / f, gap, Snowfall.drawn, Snowfall.frames));
+            });
     }
 
     /** A campfire and a lit furnace on a snowy lawn: bare damp ground around them, snow further out. */
