@@ -28,6 +28,8 @@ final class Scenarios {
         String shots = System.getProperty("let_it_snow.selftest.shots", "");
         if (!shots.isEmpty()) return PageShots.build(s, shots);
         s.run(mc -> {
+            boolean hills = System.getProperty("let_it_snow.selftest.scene", "").contains("skyhills");
+            if (mc.level == null && hills) TestCompat.createNaturalWorld(mc, "let_it_snowhills-" + System.currentTimeMillis());
             if (mc.level == null) TestCompat.createWorld(mc, "let_it_snowtest-" + System.currentTimeMillis());
         })
             .until("world to load", 2400, mc -> {
@@ -60,7 +62,8 @@ final class Scenarios {
         if (only.contains("snowplayer")) snowPlayer(s);
         if (only.equals("all") || only.contains("splats") && !only.contains("splatsclip")) splats(s);
         if (only.contains("splatsclip")) splatsClip(s);
-        if (only.contains("sky")) sky(s);
+        if (only.contains("skyhills")) skyHills(s);
+        else if (only.contains("sky")) sky(s);
         if (only.contains("dark")) dark(s);
         if (only.equals("all") || only.contains("hush")) hush(s);
         if (only.equals("all") || only.contains("blizzard")) blizzard(s);
@@ -641,6 +644,48 @@ final class Scenarios {
                 if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             })
             .server(srv -> cmd(srv, "time set 6000"));
+    }
+
+    /** Named only: the deep night sky over real hills; no star may show on land, also not on Voxy's far land (add-on voxy). */
+    private static void skyHills(Script s) {
+        int[] ground = {80};
+        int[] chunks = {6};
+        s.run(mc -> {
+            chunks[0] = mc.options.renderDistance().get();
+            mc.options.renderDistance().set(12);
+            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        }).server(srv -> {
+            cmd(srv, "gamemode spectator @p");
+            cmd(srv, "weather clear");
+            cmd(srv, "time set 18000");
+            cmd(srv, "tp @p 200.5 140 200.5 180 20");
+        }).waitTicks(900).server(srv -> {
+            ServerLevel l = srv.overworld();
+            ground[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 200, 200);
+            cmd(srv, "tp @p 200.5 " + (ground[0] + 12) + " 200.5 180 20");
+        }).run(mc -> {
+            mc.options.renderDistance().set(4);
+            io.github.profetgit.letitsnow.sky.Aurora.force = 0;
+        }).waitTicks(200);
+        for (int pitch : new int[] {60, 15, -5}) {
+            s.server(srv -> cmd(srv, "tp @p 200.5 " + (ground[0] + 12) + " 200.5 180 " + pitch))
+                .run(mc -> {
+                    Config.get().nightSky = false;
+                    io.github.profetgit.letitsnow.sky.NightSky.force = 0;
+                }).waitTicks(20)
+                .capture("off_" + pitch, 1).until("off " + pitch, 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten())
+                .run(mc -> {
+                    Config.get().nightSky = true;
+                    io.github.profetgit.letitsnow.sky.NightSky.force = 1;
+                }).waitTicks(20)
+                .capture("on_" + pitch, 1).until("on " + pitch, 200, mc -> !SelfTest.capturing() && SelfTest.framesWritten());
+        }
+        s.check("sky filmed", mc -> null).run(mc -> {
+            io.github.profetgit.letitsnow.sky.NightSky.force = -1;
+            io.github.profetgit.letitsnow.sky.Aurora.force = -1;
+            mc.options.renderDistance().set(chunks[0]);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        });
     }
 
     /** Named only: snow particles born just inside a stone wall, where the cell has no light; none may show black. */

@@ -17,6 +17,8 @@ public class SkyRendererMixin {
     private void let_it_snow$stars(RenderPass pass, PoseStack poseStack, float sunAngle, float moonAngle, float starAngle,
                                          MoonPhase moonPhase, float rainBrightness, float starBrightness, CallbackInfo ci) {
         NightSky.drawStars(pass, poseStack, starAngle);
+        NightSky.drawGlows(pass);
+        io.github.profetgit.letitsnow.sky.Aurora.drawLights(pass);
     }
 }
 //?} else {

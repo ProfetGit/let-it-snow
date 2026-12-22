@@ -101,18 +101,28 @@ public final class Aurora {
     }
 
     public static void submit(RenderPass pass) {
-        if (strength <= 0.001f || pass.camera == null) return;
+        if (strength <= 0.001f || pass.camera == null || SkyPass.used()) return;
         // additive, like lightning: the curtain glows on the night sky instead of tinting it
         if (type == null) type = glowType();
-        float t = (float) Clock.now();
-        pass.collector.submitCustomGeometry(pass.ps, type, (pose, buffer) -> {
-            glow(buffer, pose);
-            // inside the view distance fog, which fades this type
-            float d = Math.max(62, Minecraft.getInstance().options.getEffectiveRenderDistance() * 14);
-            Style look = style;
-            for (float[] c : look.curtains) curtain(buffer, pose, t * look.speed, seed + c[0], d, c[1], c[2]);
-        });
+        // inside the view distance fog, which fades this type
+        float d = Math.max(62, Minecraft.getInstance().options.getEffectiveRenderDistance() * 14);
+        pass.collector.submitCustomGeometry(pass.ps, type, (pose, buffer) -> lights(pose, buffer, d));
     }
+
+    private static void lights(com.mojang.blaze3d.vertex.PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float d) {
+        float t = (float) Clock.now();
+        glow(buffer, pose);
+        Style look = style;
+        for (float[] c : look.curtains) curtain(buffer, pose, t * look.speed, seed + c[0], d, c[1], c[2]);
+    }
+
+//? if >=26.1 {
+    /** The lights behind all land, in the game's sky pass. */
+    public static void drawLights(com.mojang.renderpearl.api.commands.RenderPass pass) {
+        if (strength <= 0.001f || !SkyPass.used()) return;
+        SkyPass.draw(pass, NightSky.pipeline(), (pose, buffer) -> lights(pose, buffer, SkyPass.RADIUS));
+    }
+//?}
 
     private static final int ROWS = 12;
 

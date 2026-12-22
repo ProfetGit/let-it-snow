@@ -157,7 +157,9 @@
               "iceflakes",
               "dark",
               "warmth",
-              "kick"
+              "kick",
+              "sky",
+              "auroraland"
             ]
           }
         },
@@ -245,6 +247,14 @@
         "FA+Player-*.zip"
       ]
     },
+    "voxy": {
+      "jars": [
+        "dev/extern/voxy-*.jar",
+        "dev/extern/sodium-fabric-*.jar",
+        "dev/extern/immediatelyfast-*.jar",
+        "dev/extern/entityculling-*.jar"
+      ]
+    },
     "shaderpack": {
       "profile": "Fabric 26.3",
       "shaders": true
@@ -279,6 +289,19 @@
         "mc": "26.4",
         "loader": "fabric"
       }
+    }
+  },
+  "select": {
+    "scenes": {
+      "src/main/java/io/github/profetgit/letitsnow/sky/*": [
+        "sky",
+        "auroraland"
+      ],
+      "src/main/java/io/github/profetgit/letitsnow/mixin/SkyRendererMixin.java": [
+        "sky",
+        "auroraland"
+      ],
+      "src/main/java/io/github/profetgit/letitsnow/client/SnowSettings.java": []
     }
   }
 }

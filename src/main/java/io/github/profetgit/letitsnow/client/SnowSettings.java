@@ -22,7 +22,8 @@ public final class SnowSettings {
 
     public static ModDef create() {
         ModDef m = new ModDef(LetItSnow.ID, "Let it snow!", "Snow", ProfetSettings.modVersion(LetItSnow.ID),
-            "Snow that settles on everything.", "let_it_snow:icon.png");
+            "Snow that settles on everything.", "let_it_snow:icon.png")
+            .issues("ProfetGit/let-it-snow");
         m.onChange = Config::save;
         m.group("Everything",
             bool("enabled", "Let it snow!", "Turns every effect of the mod on or off.", c -> c.enabled, (c, v) -> c.enabled = v).preview("enabled"));

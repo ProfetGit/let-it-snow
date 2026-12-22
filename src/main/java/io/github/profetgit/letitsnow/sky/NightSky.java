@@ -252,25 +252,27 @@ public final class NightSky {
     }
 
     public static void submit(RenderPass pass) {
-        if ((galaxy <= 0.004f && halo <= 0.004f) || pass.camera == null) return;
+        if ((galaxy <= 0.004f && halo <= 0.004f) || pass.camera == null || SkyPass.used()) return;
         int chunks = Minecraft.getInstance().options.getEffectiveRenderDistance();
         D = Math.max(62, chunks * 14);
         K = D / 62;
         RenderType type = Aurora.glow();
+        pass.collector.submitCustomGeometry(pass.ps, type, (pose, buffer) -> glows(pose, buffer));
+    }
+
+    private static void glows(com.mojang.blaze3d.vertex.PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer) {
         float t = (float) Clock.now();
         float gain = (float) Tune.get(Tune.NIGHTSKY_GALAXY), stars = (float) Tune.get(Tune.NIGHTSKY_STARS), haloGain = (float) Tune.get(Tune.NIGHTSKY_HALO);
-        pass.collector.submitCustomGeometry(pass.ps, type, (pose, buffer) -> {
-            if (galaxy > 0.004f) {
-                // stars come out brightest first; the Milky Way and the sky's own glow are the last to arrive
-                float depth = force >= 0 ? 1 : depth();
-                float late = smooth((depth - 0.55f) / 0.45f);
-                airglow(buffer, pose, galaxy * gain * late);
-                wash(buffer, pose, galaxy * gain * late * 1.15f);
-                band(buffer, pose, galaxy * gain * late * 1.05f);
-                if (!still()) twinkle(buffer, pose, t, galaxy * stars * 1.3f, depth);
-            }
-            if (halo > 0.004f && haloGain > 0) moonHalo(buffer, pose, haloGain);
-        });
+        if (galaxy > 0.004f) {
+            // stars come out brightest first; the Milky Way and the sky's own glow are the last to arrive
+            float depth = force >= 0 ? 1 : depth();
+            float late = smooth((depth - 0.55f) / 0.45f);
+            if (SkyPass.used()) airglow(buffer, pose, galaxy * gain * late);
+            wash(buffer, pose, galaxy * gain * late * 1.15f);
+            band(buffer, pose, galaxy * gain * late * 1.05f);
+            if (!still()) twinkle(buffer, pose, t, galaxy * stars * 1.3f, depth);
+        }
+        if (halo > 0.004f && haloGain > 0) moonHalo(buffer, pose, haloGain);
     }
 
     /** Tests: false draws the old twinkling stars. */
@@ -291,6 +293,20 @@ public final class NightSky {
 //? if >=26.1 {
     private static com.mojang.renderpearl.api.buffers.GpuBuffer starBuffer;
     private static com.mojang.blaze3d.pipeline.RenderPipeline starPipeline;
+
+    /** The Milky Way, the faint glow and the moon's halo, behind all land. */
+    public static void drawGlows(com.mojang.renderpearl.api.commands.RenderPass pass) {
+        if ((galaxy <= 0.004f && halo <= 0.004f) || !SkyPass.used()) return;
+        if (starBuffer == null) buildStars();
+        D = SkyPass.RADIUS;
+        K = D / 62;
+        SkyPass.draw(pass, starPipeline, NightSky::glows);
+    }
+
+    static com.mojang.blaze3d.pipeline.RenderPipeline pipeline() {
+        if (starBuffer == null) buildStars();
+        return starPipeline;
+    }
 
     /** The extra stars, built once and drawn right after vanilla's: only the sky's turn and their brightness change. */
     public static void drawStars(com.mojang.renderpearl.api.commands.RenderPass pass, com.mojang.blaze3d.vertex.PoseStack ps, float starAngle) {
@@ -424,7 +440,7 @@ public final class NightSky {
             // nebula colours: violet through blue to teal, rose in the thickest places
             int rgb = WH[k] < 0.5f ? mix(0x8A3CC8, 0x3E58D8, WH[k] * 2) : mix(0x3E58D8, 0x22B0A0, WH[k] * 2 - 1);
             rgb = mix(rgb, 0xD0489A, (WI[k] - 0.55f) * 2);
-            WCOL[k] = alpha(WI[k] * (0.35f + 0.4f * WI[k]) * strength * smooth((w.y + 0.75f) / 0.5f)) << 24 | rgb;
+            WCOL[k] = alpha(WI[k] * (0.35f + 0.4f * WI[k]) * strength * smooth((w.y + 0.75f) / 0.5f) * SkyPass.aboveLand(w.y)) << 24 | rgb;
         }
         for (int i = 0; i < WU; i++) {
             for (int j = 0; j < WV; j++) {
@@ -467,11 +483,11 @@ public final class NightSky {
             float tw = 0.75f + 0.25f * (float) Math.sin(t * SSPEED[i] + SPHASE[i]);
             float out = smooth((depth * 1.2f - (1 - SB[i]) * 1.8f) / 0.2f);
             if (out <= 0) continue;
-            float a = SB[i] * tw * out * Math.min(1, strength) * smooth((w.y + 0.75f) / 0.5f);
+            float a = SB[i] * tw * out * Math.min(1, strength) * smooth((w.y + 0.75f) / 0.5f) * SkyPass.aboveLand(w.y);
             if (a < 0.03f) continue;
             boolean feature = i < 48;
             float half = K * (feature ? 0.085f : i < 600 ? 0.07f : 0.042f + 0.032f * SB[i]);
-            if (feature) a = out * Math.min(1, (0.8f + 0.2f * tw)) * Math.min(1, strength) * smooth((w.y + 0.75f) / 0.5f);
+            if (feature) a = out * Math.min(1, (0.8f + 0.2f * tw)) * Math.min(1, strength) * smooth((w.y + 0.75f) / 0.5f) * SkyPass.aboveLand(w.y);
             float px = w.x * D, py = w.y * D, pz = w.z * D;
             float rx = w.z, rz = -w.x, rl = (float) Math.sqrt(rx * rx + rz * rz);
             if (rl < 1e-4f) continue;
@@ -544,7 +560,7 @@ public final class NightSky {
                     float len = (float) Math.sqrt(px * px + py * py + pz * pz);
                     pts[n * 3] = px / len * D; pts[n * 3 + 1] = py / len * D; pts[n * 3 + 2] = pz / len * D;
                     float f = (ang[ki] - ang[0]) / (ang[ang.length - 1] - ang[0]);
-                    cs[n] = alpha(al[ki] * strength * smooth((py / len + 0.75f) / 0.5f)) << 24 | mix(inner, outer, f);
+                    cs[n] = alpha(al[ki] * strength * smooth((py / len + 0.75f) / 0.5f) * SkyPass.aboveLand(py / len)) << 24 | mix(inner, outer, f);
                     n++;
                 }
                 if ((cs[0] | cs[1] | cs[2] | cs[3]) >>> 24 == 0) continue;
