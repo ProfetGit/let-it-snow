@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 — 2026-12-25
+
+- Fixed the settings screen showing only a blurred game in NeoForge 1.21.1 packs with many on-screen overlays from other mods.
+
 ## 0.1.8 — 2026-12-22
 
 - Fixed the deeper night sky and the northern lights showing on top of far-away land, most visible with Voxy's distant terrain. Land now always hides them on 26.3; on 1.21.1 and 1.20.1, and with shader packs, the deeper night sky stops at the horizon instead.

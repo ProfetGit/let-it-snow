@@ -78,6 +78,7 @@ final class Scenarios {
         if (only.contains("kick")) kick(s);
         if (only.equals("all") || only.contains("worldtop")) worldTop(s);
         if (only.contains("modmenu")) modMenu(s);
+        if (only.contains("menudepth")) MenuDepth.build(s);
         // needs a 1920x1080 window: only when named
         if (only.contains("ui")) UiScenes.ui(s);
         return s;
